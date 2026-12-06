@@ -1,5 +1,30 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { API_BASE_URL } from "../lib/api";
+import { getClientSession } from "../lib/auth";
+
+export const prerender = false;
+Astro.response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
+const cookie = Astro.request.headers.get("cookie") ?? "";
+const session = await getClientSession(cookie);
+type EligibleBooking = { id: string; service_name: string; scheduled_date: string; completed_at: string | null };
+type PublishedReview = { id: string; client_name: string; service_name: string; rating: number; review: string; created_date: string };
+let eligibleBookings: EligibleBooking[] = [];
+let publishedReviews: PublishedReview[] = [];
+if (session?.user?.role === "client") {
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/v1/reviews/eligible`, { headers: { Cookie: cookie, Origin: import.meta.env.DEV ? "http://localhost:4321" : "https://elixirbeautylab.com" } });
+        if (response.ok) eligibleBookings = ((await response.json()) as { result?: EligibleBooking[] }).result ?? [];
+    } catch { /* The page remains available if the eligibility request is temporarily unavailable. */ }
+}
+try {
+    const response = await fetch(`${API_BASE_URL}/api/v1/reviews`, { headers: { Accept: "application/json" } });
+    if (response.ok) publishedReviews = ((await response.json()) as { result?: PublishedReview[] }).result ?? [];
+} catch { /* Public testimonials below remain visible if the API is unavailable. */ }
+const selectedBooking = Astro.url.searchParams.get("booking") ?? "";
+const averageRating = publishedReviews.length
+    ? (publishedReviews.reduce((total, review) => total + review.rating, 0) / publishedReviews.length).toFixed(1)
+    : "0.0";
 
 const seo = {
     title: "Elixir Beauty Lab | Client Reviews in Rockwall, TX",
@@ -31,7 +56,7 @@ const seo = {
                         </svg>
                     </a></div>
                 <div class="rounded-sm border border-gold/25 bg-cream/[0.04] p-7 text-center backdrop-blur-sm"><p
-                        class="font-heading text-6xl leading-none text-gold">5.0</p>
+                        class="font-heading text-6xl leading-none text-gold">{averageRating}</p>
                     <div class="mt-4 flex justify-center gap-1 text-gold">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -54,7 +79,7 @@ const seo = {
                             <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"></path>
                         </svg>
                     </div>
-                    <p class="mt-4 text-[10.5px] uppercase tracking-[0.22em] text-cream/45">3 Published Reviews</p>
+                    <p class="mt-4 text-[10.5px] uppercase tracking-[0.22em] text-cream/45">{publishedReviews.length} Published Reviews</p>
                 </div>
             </div>
         </section>
@@ -71,6 +96,16 @@ const seo = {
                             <p class="mt-4 text-[14px] leading-relaxed text-ink/60 sm:text-[15px]">Reviews shared
                                 by clients who have already experienced their Elixir Beauty Lab ritual.</p></div>
                         <div class="mt-10 grid gap-4 sm:grid-cols-2">
+                            {publishedReviews.map((review) => (
+                                <article class="flex h-full flex-col rounded-sm border border-gold/25 bg-white p-6 sm:p-7">
+                                    <p class="text-lg tracking-[0.12em] text-gold" aria-label={`${review.rating} out of 5 stars`}>{"★".repeat(review.rating)}</p>
+                                    <p class="mt-4 flex-1 whitespace-pre-wrap text-[13.5px] leading-relaxed text-ink/70">{review.review}</p>
+                                    <div class="mt-6 border-t border-ink/10 pt-5">
+                                        <p class="font-heading text-lg text-ink">{review.client_name}</p>
+                                        <p class="mt-1 text-[10px] uppercase tracking-[0.16em] text-ink/40">{review.service_name} · Verified appointment</p>
+                                    </div>
+                                </article>
+                            ))}
                             <article class="flex h-full flex-col rounded-sm border border-ink/10 bg-white p-6 sm:p-7">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                      fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"
@@ -233,7 +268,22 @@ const seo = {
                         </div>
                     </div>
                     <div id="formulario" class="order-first h-fit scroll-mt-24 lg:order-last lg:sticky lg:top-24">
-                        <form class="rounded-sm border border-ink/10 bg-white p-6 shadow-[0_18px_50px_-30px_rgba(0,0,0,0.35)] sm:p-8">
+                        {!session?.user ? (
+                            <div class="rounded-sm border border-ink/10 bg-white p-6 shadow-[0_18px_50px_-30px_rgba(0,0,0,0.35)] sm:p-8">
+                                <p class="eyebrow">Verified Reviews</p>
+                                <h3 class="mt-3 font-heading text-2xl text-ink">Share Your Experience</h3>
+                                <p class="mt-3 text-[13px] leading-relaxed text-ink/55">Sign in to leave a review after an appointment has been completed.</p>
+                                <a href={`/login?return_to=${encodeURIComponent(`/reviews${selectedBooking ? `?booking=${selectedBooking}` : "#formulario"}`)}`} class="mt-6 inline-flex h-12 w-full items-center justify-center rounded-full bg-gold text-[10px] font-medium uppercase tracking-[0.16em] text-ink">Sign In</a>
+                            </div>
+                        ) : eligibleBookings.length === 0 ? (
+                            <div class="rounded-sm border border-ink/10 bg-white p-6 shadow-[0_18px_50px_-30px_rgba(0,0,0,0.35)] sm:p-8">
+                                <p class="eyebrow">Verified Reviews</p>
+                                <h3 class="mt-3 font-heading text-2xl text-ink">Share Your Experience</h3>
+                                <p class="mt-3 text-[13px] leading-relaxed text-ink/55">Reviews are available after the salon marks an appointment completed. Each completed appointment can be reviewed once.</p>
+                                <a href="/my-bookings" class="mt-6 inline-flex h-12 w-full items-center justify-center rounded-full border border-ink/15 text-[10px] font-medium uppercase tracking-[0.16em] text-ink/65">View My Appointments</a>
+                            </div>
+                        ) : (
+                        <form id="review-form" class="rounded-sm border border-ink/10 bg-white p-6 shadow-[0_18px_50px_-30px_rgba(0,0,0,0.35)] sm:p-8">
                             <p class="eyebrow">Your Feedback</p>
                             <h3 class="mt-3 font-heading text-2xl leading-tight text-ink sm:text-[28px]">Leave Us a
                                 Review</h3>
@@ -242,9 +292,10 @@ const seo = {
                             <div class="mt-6 space-y-5">
                                 <div><label class="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ink/50"
                                             for="review-rating">Your Rating</label>
+                                    <input id="review-rating" type="hidden" value="5" />
                                     <div class="flex items-center gap-3">
                                         <div class="flex items-center gap-1.5">
-                                            <button type="button" aria-label="1 star"
+                                            <button type="button" data-rating="1" aria-label="1 star"
                                                     class="transition-transform hover:scale-110">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                                                      viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -253,7 +304,7 @@ const seo = {
                                                     <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"></path>
                                                 </svg>
                                             </button>
-                                            <button type="button" aria-label="2 stars"
+                                            <button type="button" data-rating="2" aria-label="2 stars"
                                                     class="transition-transform hover:scale-110">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                                                      viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -262,7 +313,7 @@ const seo = {
                                                     <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"></path>
                                                 </svg>
                                             </button>
-                                            <button type="button" aria-label="3 stars"
+                                            <button type="button" data-rating="3" aria-label="3 stars"
                                                     class="transition-transform hover:scale-110">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                                                      viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -271,7 +322,7 @@ const seo = {
                                                     <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"></path>
                                                 </svg>
                                             </button>
-                                            <button type="button" aria-label="4 stars"
+                                            <button type="button" data-rating="4" aria-label="4 stars"
                                                     class="transition-transform hover:scale-110">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                                                      viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -280,7 +331,7 @@ const seo = {
                                                     <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"></path>
                                                 </svg>
                                             </button>
-                                            <button type="button" aria-label="5 stars"
+                                            <button type="button" data-rating="5" aria-label="5 stars"
                                                     class="transition-transform hover:scale-110">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                                                      viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -290,27 +341,23 @@ const seo = {
                                                 </svg>
                                             </button>
                                         </div>
-                                        <span class="font-heading text-lg text-ink/50">5.0</span></div>
+                                        <span data-rating-label class="font-heading text-lg text-ink/50">5.0</span></div>
+                                </div>
+                                <div><label class="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ink/50" for="review-booking">Completed Appointment</label>
+                                    <select id="review-booking" required class="w-full rounded-sm border border-ink/15 bg-cream/40 px-4 py-3 text-[14px] text-ink outline-none focus:border-gold">
+                                        <option value="">Choose an appointment</option>
+                                        {eligibleBookings.map((booking) => <option value={booking.id} selected={booking.id === selectedBooking}>{booking.service_name} · {new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", dateStyle: "medium" }).format(new Date(booking.scheduled_date))}</option>)}
+                                    </select>
                                 </div>
                                 <div><label class="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ink/50"
-                                            for="review-name">Your Name</label><input id="review-name" type="text"
-                                                                                      placeholder="e.g. Maria Gonzalez"
-                                                                                      class="w-full rounded-sm border border-ink/15 bg-cream/40 px-4 py-3 text-[14px] text-ink outline-none transition placeholder:text-ink/35 focus:border-gold focus:bg-white focus:ring-2 focus:ring-gold/20"
-                                                                                      value=""></div>
-                                <div><label class="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ink/50"
-                                            for="review-service">Service Received <span
-                                        class="normal-case tracking-normal text-ink/35">(optional)</span></label><input
-                                        id="review-service" type="text" placeholder="e.g. Personalized Glow Facial"
-                                        class="w-full rounded-sm border border-ink/15 bg-cream/40 px-4 py-3 text-[14px] text-ink outline-none transition placeholder:text-ink/35 focus:border-gold focus:bg-white focus:ring-2 focus:ring-gold/20"
-                                        value=""></div>
-                                <div><label class="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ink/50"
-                                            for="review-message">Your Review</label><textarea id="review-message" rows="5"
-                                                                                            maxlength="600"
+                                            for="review-message">Your Review</label><textarea id="review-message" rows="5" required
+                                                                                            maxlength="1500"
                                                                                             placeholder="How was the service, atmosphere, and your results?"
                                                                                             class="w-full rounded-sm border border-ink/15 bg-cream/40 px-4 py-3 text-[14px] text-ink outline-none transition placeholder:text-ink/35 focus:border-gold focus:bg-white focus:ring-2 focus:ring-gold/20 resize-none"></textarea>
                                     <p class="mt-1 text-right text-[10px] uppercase tracking-[0.14em] text-ink/30">
-                                        0/600</p></div>
+                                        <span data-review-count>0</span>/1500</p></div>
                             </div>
+                            <p id="review-status" class="mt-3 text-center text-[12px]" role="status" aria-live="polite"></p>
                             <button type="submit"
                                     class="mt-6 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-gold px-6 text-[12px] font-medium uppercase tracking-[0.18em] text-ink transition hover:bg-gold-soft disabled:cursor-not-allowed disabled:opacity-60">
                                 Submit My Review
@@ -323,9 +370,48 @@ const seo = {
                             </button>
                             <p class="mt-3 text-center text-[10.5px] leading-relaxed text-ink/35">Reviews are published
                                 after being reviewed by our team.</p></form>
+                        )}
                     </div>
                 </div>
             </div>
         </section>
     </main>
 </Layout>
+
+<script>
+    const form = document.querySelector<HTMLFormElement>("#review-form");
+    if (form) {
+        const ratingInput = form.querySelector<HTMLInputElement>("#review-rating")!;
+        const ratingLabel = form.querySelector<HTMLElement>("[data-rating-label]")!;
+        const status = form.querySelector<HTMLElement>("#review-status")!;
+        const message = form.querySelector<HTMLTextAreaElement>("#review-message")!;
+        const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+        const paintRating = (rating: number) => {
+            ratingInput.value = String(rating);
+            ratingLabel.textContent = `${rating}.0`;
+            form.querySelectorAll<HTMLButtonElement>("[data-rating]").forEach((button) => {
+                const active = Number(button.dataset.rating) <= rating;
+                button.setAttribute("aria-pressed", String(active));
+                button.querySelector("svg")?.classList.toggle("fill-gold", active);
+                button.querySelector("svg")?.classList.toggle("text-gold", active);
+                button.querySelector("svg")?.classList.toggle("text-ink/25", !active);
+            });
+        };
+        form.querySelectorAll<HTMLButtonElement>("[data-rating]").forEach((button) => button.addEventListener("click", () => paintRating(Number(button.dataset.rating))));
+        message.addEventListener("input", () => { const count = form.querySelector<HTMLElement>("[data-review-count]"); if (count) count.textContent = String(message.value.length); });
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            submit.disabled = true;
+            status.textContent = "Submitting your review…";
+            try {
+                const response = await fetch("/api/reviews", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ booking_id: form.querySelector<HTMLSelectElement>("#review-booking")!.value, rating: Number(ratingInput.value), review: message.value }) });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || "Your review could not be submitted.");
+                form.innerHTML = '<p class="eyebrow">Thank You</p><h3 class="mt-3 font-heading text-2xl text-ink">Review submitted</h3><p class="mt-3 text-[13px] leading-relaxed text-ink/55">Our team will review it before publication.</p>';
+            } catch (error) {
+                status.textContent = error instanceof Error ? error.message : "Your review could not be submitted.";
+                submit.disabled = false;
+            }
+        });
+    }
+</script>

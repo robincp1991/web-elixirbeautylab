@@ -1,0 +1,31 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { getClientSession } from "../lib/auth";
+
+export const prerender = false;
+Astro.response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
+const session = await getClientSession(Astro.request.headers.get("cookie") ?? "");
+if (!session?.user) return Astro.redirect("/login?return_to=%2Faccount", 303);
+---
+<Layout title="My Account | Elixir Beauty Lab" description="Manage your Elixir Beauty Lab account." noindex={true}>
+	<main class="min-h-[70vh] bg-ink px-5 py-16 sm:py-24">
+		<div class="mx-auto max-w-3xl">
+			<p class="text-[10px] uppercase tracking-[0.24em] text-gold">Your account</p>
+			<h1 class="mt-3 font-serif text-4xl text-cream">Hello, {session.user.name}</h1>
+			<p class="mt-3 text-sm text-cream/55">{session.user.email}</p>
+			<div class="mt-8 grid gap-4 sm:grid-cols-2">
+				<a href="/book-appointment" class="rounded-sm border border-gold/25 bg-secondary p-6 transition hover:border-gold">
+					<h2 class="font-serif text-2xl text-cream">Book an Appointment</h2>
+					<p class="mt-2 text-sm leading-6 text-cream/50">Choose a treatment and see the available times.</p>
+				</a>
+				<a href="/my-bookings" class="rounded-sm border border-gold/25 bg-secondary p-6 transition hover:border-gold">
+					<h2 class="font-serif text-2xl text-cream">My Appointments</h2>
+					<p class="mt-2 text-sm leading-6 text-cream/50">View upcoming and past appointments.</p>
+				</a>
+			</div>
+			<form action="/api/auth/logout" method="POST" class="mt-8">
+				<button type="submit" class="rounded-full border border-cream/20 px-5 py-3 text-[10px] uppercase tracking-[0.15em] text-cream/60 transition hover:border-gold hover:text-gold">Sign Out</button>
+			</form>
+		</div>
+	</main>
+</Layout>
