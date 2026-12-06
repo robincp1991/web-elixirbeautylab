@@ -14,14 +14,26 @@ export const GET: APIRoute = async ({ request }) => {
 			method: "POST", headers,
 			body: JSON.stringify({ provider: "google", callbackURL }),
 		});
-		const payload = await response.json().catch(() => null) as { url?: string } | null;
-		if (!response.ok || !payload?.url) return Response.redirect(new URL("/login?error=google_unavailable", request.url), 303);
-		const providerURL = new URL(payload.url);
-		if (providerURL.protocol !== "https:") return Response.redirect(new URL("/login?error=google_unavailable", request.url), 303);
+		const payload = await response.json().catch(() => null) as { url?: unknown; redirect?: unknown } | null;
+		if (!response.ok || typeof payload?.url !== "string") {
+			console.error("Google OAuth start failed: API response", response.status);
+			return Response.redirect(new URL("/login?error=google_unavailable", request.url), 303);
+		}
+		let providerURL: URL;
+		try { providerURL = new URL(payload.url); }
+		catch {
+			console.error("Google OAuth start failed: API returned an invalid provider URL");
+			return Response.redirect(new URL("/login?error=google_unavailable", request.url), 303);
+		}
+		if (providerURL.protocol !== "https:" || providerURL.hostname !== "accounts.google.com") {
+			console.error("Google OAuth start failed: API returned an unexpected provider URL host", providerURL.hostname);
+			return Response.redirect(new URL("/login?error=google_unavailable", request.url), 303);
+		}
 		const result = Response.redirect(providerURL, 303);
 		setCookieHeaders(response.headers, result.headers);
 		return result;
-	} catch {
+	} catch (error) {
+		console.error("Google OAuth start failed while contacting the API", error instanceof Error ? error.message : "unknown error");
 		return Response.redirect(new URL("/login?error=google_unavailable", request.url), 303);
 	}
 };
