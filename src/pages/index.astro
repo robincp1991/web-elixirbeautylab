@@ -9,12 +9,16 @@ import Gallery from "../components/main/Gallery.astro";
 import About from "../components/main/About.astro";
 import Layout from "../layouts/Layout.astro";
 
+export const prerender = false;
+
 const seo = {
     title: "Elixir Beauty Lab | Facial Spa & Skincare in Rockwall, TX",
     description: "Looking for professional facial treatments in Rockwall, TX? Elixir Beauty Lab offers personalized facials, microneedling, and advanced skincare treatments to help you achieve healthy, radiant skin. Book your appointment today.",
     type: "website",
     noindex: false,
 } as const;
+
+Astro.response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
 ---
 
 <Layout {...seo}>

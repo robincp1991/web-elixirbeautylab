@@ -3,6 +3,8 @@
 import Layout from "../layouts/Layout.astro";
 import { getServices } from "../lib/api";
 
+export const prerender = false;
+
 interface Price {
     id: string;
     category: string;
@@ -59,6 +61,8 @@ const seo = {
     type: "website",
     noindex: false,
 } as const;
+
+Astro.response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
 ---
 
 <Layout {...seo}>
