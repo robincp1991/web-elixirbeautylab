@@ -1,6 +1,9 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import BusinessHours from "../components/global/BussinessHours.astro";
+
+export const prerender = false;
+Astro.response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
 import Map from "../components/global/Map.astro";
 
 const seo = {

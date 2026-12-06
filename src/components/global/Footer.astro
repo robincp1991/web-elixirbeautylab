@@ -1,5 +1,6 @@
 ---
 import Logo from "../global/Logo.astro";
+import { getBusinessHours, type BusinessHour } from "../../lib/api";
 
 interface Props {
     size?: "md" | "full";
@@ -45,15 +46,12 @@ const navigationLinks = [
 ];
 
 
-interface BusinessHour {
-    day_order: number;
-    day: string;
-    hours: string;
-    is_closed: boolean;
-}
-
-// The business hours endpoint is not available in the API yet.
-const businessHours: BusinessHour[] = [];
+const businessHours: BusinessHour[] = size === "full"
+    ? await getBusinessHours().catch((error) => {
+        console.error("Error loading business hours for footer:", error);
+        return [];
+    })
+    : [];
 ---
 
 {size === "md" ? (

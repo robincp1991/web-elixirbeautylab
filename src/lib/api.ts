@@ -23,6 +23,14 @@ export interface FAQ {
     active: boolean;
 }
 
+export interface BusinessHour {
+    day_order: number;
+    day: string;
+    hours: string;
+    is_closed: boolean;
+    updated_date: string | null;
+}
+
 interface ApiResponse<T> {
     success: boolean;
     result: T;
@@ -48,4 +56,8 @@ export function getServices() {
 
 export function getFAQs() {
     return apiFetch<FAQ[]>("/api/v1/faqs?limit=100");
+}
+
+export function getBusinessHours() {
+    return apiFetch<BusinessHour[]>("/api/v1/business-hours");
 }
