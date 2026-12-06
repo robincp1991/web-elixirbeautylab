@@ -1,0 +1,194 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+interface GalleryPhoto {
+    id: number;
+    src: string;
+    alt: string | null;
+    category: string | null;
+    sort_order: number;
+}
+
+let photos: GalleryPhoto[] = [];
+// The gallery endpoint is not available in the API yet.
+
+const seo = {
+    title: "Elixir Beauty Lab | Our Gallery",
+    description:
+        "Explore our gallery and discover the treatments, results, and experiences at Elixir Beauty Lab. Get inspired and find the ideal skincare experience for your needs.",
+    image: "/images/about-og.jpg",
+    type: "website",
+    noindex: false,
+} as const;
+---
+
+<Layout {...seo}>
+    <main>
+        <section class="relative overflow-hidden bg-ink pb-14 pt-14 sm:pb-16 sm:pt-16">
+            <div class="pointer-events-none absolute -left-24 top-0 h-72 w-72 rounded-full bg-gold/10 blur-3xl"></div>
+            <div class="pointer-events-none absolute -right-20 bottom-0 h-72 w-72 rounded-full bg-gold/5 blur-3xl"></div>
+
+            <div class="relative mx-auto max-w-4xl px-5 text-center">
+                <p class="eyebrow">Our Results Gallery</p>
+
+                <h1 class="mt-4 font-heading text-[34px] leading-[1.1] text-cream sm:text-[50px]">
+                    Results You Can Feel
+                </h1>
+
+                <p class="mx-auto mt-5 max-w-xl text-[14px] leading-relaxed text-cream/60 sm:text-[15px]">
+                    A glimpse into our protocols, textures, and the space where your skin receives the care it deserves.
+                </p>
+            </div>
+        </section>
+
+        <section class="py-14 sm:py-20">
+            <div class="mx-auto max-w-6xl px-5">
+
+                <!-- Filters -->
+                <div class="flex flex-wrap justify-center gap-2">
+                    <button
+                            type="button"
+                            data-filter="all"
+                            aria-pressed="true"
+                            class="inline-flex h-10 items-center rounded-full px-5 text-[10.5px] font-medium uppercase tracking-[0.16em] transition bg-ink text-cream"
+                    >
+                        All
+                    </button>
+
+                    <button
+                            type="button"
+                            data-filter="resultados"
+                            aria-pressed="false"
+                            class="inline-flex h-10 items-center rounded-full px-5 text-[10.5px] font-medium uppercase tracking-[0.16em] transition border border-ink/15 text-ink/55 hover:border-gold hover:text-gold"
+                    >
+                        Results
+                    </button>
+
+                    <button
+                            type="button"
+                            data-filter="tratamientos"
+                            aria-pressed="false"
+                            class="inline-flex h-10 items-center rounded-full px-5 text-[10.5px] font-medium uppercase tracking-[0.16em] transition border border-ink/15 text-ink/55 hover:border-gold hover:text-gold"
+                    >
+                        Treatments
+                    </button>
+
+                    <button
+                            type="button"
+                            data-filter="El estudio"
+                            aria-pressed="false"
+                            class="inline-flex h-10 items-center rounded-full px-5 text-[10.5px] font-medium uppercase tracking-[0.16em] transition border border-ink/15 text-ink/55 hover:border-gold hover:text-gold"
+                    >
+                        The Studio
+                    </button>
+                </div>
+
+                <!-- Gallery -->
+                {
+                    apiError ? (
+                            <p class="mt-10 text-center text-[13px] text-ink/50">
+                                We couldn't load the gallery. Please try again later.
+                            </p>
+                    ) : photos.length === 0 ? (
+                            <p class="mt-10 text-center text-[13px] text-ink/50">
+                                Our gallery will be available here soon.
+                            </p>
+                    ) : (
+                            <div class="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+                                {photos.map((photo, index) => {
+                                    const isTall = index === 0 || index === 5;
+                                    const alt = photo.alt || "Elixir Beauty Lab Gallery";
+
+                                    return (
+                                            <button
+                                                    type="button"
+                                                    data-gallery-item
+                                                    data-category={photo.category || ""}
+                                                    aria-label={`Enlarge image: ${alt}`}
+                                                    class={`group relative overflow-hidden rounded-sm border border-ink/10 ${
+                                                        isTall ? "lg:row-span-2" : ""
+                                                    }`}
+                                            >
+                                        <span
+                                                class={`inline-block relative w-full transition-transform duration-700 group-hover:scale-105 ${
+                                                    isTall
+                                                        ? "h-[220px] sm:h-[300px] lg:h-[520px]"
+                                                        : "h-[220px] sm:h-[300px] lg:h-[250px]"
+                                                }`}
+                                        >
+                                            <span class="block relative w-full h-full overflow-hidden">
+                                                <img
+                                                        src={photo.src}
+                                                        loading="lazy"
+                                                        decoding="async"
+                                                        class="w-full h-full inset-0 absolute object-cover"
+                                                        alt={alt}
+                                                />
+                                            </span>
+                                        </span>
+
+                                                <span class="absolute inset-0 bg-ink/0 transition-colors group-hover:bg-ink/15"></span>
+
+                                                <span class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-ink/70 to-transparent px-4 py-3 text-left text-[10px] uppercase tracking-[0.16em] text-cream/85 opacity-0 transition-opacity group-hover:opacity-100">
+                                            {alt}
+                                        </span>
+                                            </button>
+                                    );
+                                })}
+                            </div>
+                    )
+                }
+
+                <p class="mt-10 text-center text-[11.5px] leading-relaxed text-ink/45">
+                    Results vary depending on each individual's skin condition. Photos are published only with our clients' consent.
+                </p>
+            </div>
+        </section>
+    </main>
+</Layout>
+
+<script>
+    const filterButtons =
+        document.querySelectorAll<HTMLButtonElement>("[data-filter]");
+
+    const galleryItems =
+        document.querySelectorAll<HTMLButtonElement>("[data-gallery-item]");
+
+    const activeClasses = ["bg-ink", "text-cream"];
+
+    const inactiveClasses = [
+        "border",
+        "border-ink/15",
+        "text-ink/55",
+        "hover:border-gold",
+        "hover:text-gold",
+    ];
+
+    filterButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            const selectedFilter = button.dataset.filter;
+
+            filterButtons.forEach((filterButton) => {
+                const isActive = filterButton === button;
+
+                filterButton.setAttribute("aria-pressed", String(isActive));
+
+                if (isActive) {
+                    filterButton.classList.add(...activeClasses);
+                    filterButton.classList.remove(...inactiveClasses);
+                } else {
+                    filterButton.classList.remove(...activeClasses);
+                    filterButton.classList.add(...inactiveClasses);
+                }
+            });
+
+            galleryItems.forEach((item) => {
+                const matches =
+                    selectedFilter === "all" ||
+                    item.dataset.category === selectedFilter;
+
+                item.hidden = !matches;
+            });
+        });
+    });
+</script>

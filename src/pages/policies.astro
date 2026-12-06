@@ -1,0 +1,217 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+const seo = {
+    title: "Elixir Beauty Lab | Our Policies",
+    description:
+        "Learn about our booking, cancellation, punctuality, and service policies. We want to provide you with a comfortable, transparent, and satisfying experience.",
+    type: "website",
+    noindex: false,
+} as const;
+---
+
+<Layout {...seo}>
+    <main>
+        <section class="relative overflow-hidden bg-ink pb-14 pt-14 sm:pb-16 sm:pt-16">
+            <div class="pointer-events-none absolute -left-24 top-0 h-72 w-72 rounded-full bg-gold/10 blur-3xl"></div>
+            <div class="pointer-events-none absolute -right-20 bottom-0 h-72 w-72 rounded-full bg-gold/5 blur-3xl"></div>
+
+            <div class="relative mx-auto max-w-4xl px-5 text-center">
+                <p class="eyebrow">Booking Policy</p>
+
+                <h1 class="mt-4 font-heading text-[34px] leading-[1.1] text-cream sm:text-[50px]">
+                    Clarity Before Your Visit
+                </h1>
+
+                <p class="mx-auto mt-5 max-w-xl text-[14px] leading-relaxed text-cream/60 sm:text-[15px]">
+                    These guidelines help us provide every client with the time and attention their skin deserves.
+                </p>
+            </div>
+        </section>
+
+        <section class="py-14 sm:py-20">
+            <div class="mx-auto max-w-3xl px-5">
+                <div class="space-y-10">
+                    <section>
+                        <div class="flex items-center gap-3">
+                            <span class="h-px w-8 bg-gold"></span>
+                            <h2 class="font-heading text-[26px] leading-tight text-ink sm:text-[30px]">Appointments</h2>
+                        </div>
+
+                        <ul class="mt-4 space-y-3">
+                            <li class="flex gap-3 text-[13.5px] leading-relaxed text-ink/65">
+                                <span class="mt-[8px] h-1 w-1 shrink-0 rounded-full bg-gold"></span>
+                                Appointments can be scheduled through WhatsApp or by phone. We will confirm your date and time through the same channel.
+                            </li>
+                            <li class="flex gap-3 text-[13.5px] leading-relaxed text-ink/65">
+                                <span class="mt-[8px] h-1 w-1 shrink-0 rounded-full bg-gold"></span>
+                                We recommend booking at least 48 hours in advance. Weekend appointments tend to fill up quickly.
+                            </li>
+                            <li class="flex gap-3 text-[13.5px] leading-relaxed text-ink/65">
+                                <span class="mt-[8px] h-1 w-1 shrink-0 rounded-full bg-gold"></span>
+                                Each appointment is reserved for one person. If you would like to bring someone with you, please let us know so we can prepare the space.
+                            </li>
+                            <li class="flex gap-3 text-[13.5px] leading-relaxed text-ink/65">
+                                <span class="mt-[8px] h-1 w-1 shrink-0 rounded-full bg-gold"></span>
+                                No advance deposit is required. Payment for your service is made at the studio after your appointment.
+                            </li>
+                        </ul>
+                    </section>
+
+                    <section>
+                        <div class="flex items-center gap-3">
+                            <span class="h-px w-8 bg-gold"></span>
+                            <h2 class="font-heading text-[26px] leading-tight text-ink sm:text-[30px]">
+                                Cancellations & Rescheduling
+                            </h2>
+                        </div>
+
+                        <ul class="mt-4 space-y-3">
+                            <li class="flex gap-3 text-[13.5px] leading-relaxed text-ink/65">
+                                <span class="mt-[8px] h-1 w-1 shrink-0 rounded-full bg-gold"></span>
+                                You may cancel or reschedule your appointment at no charge by providing at least 24 hours' notice.
+                            </li>
+                            <li class="flex gap-3 text-[13.5px] leading-relaxed text-ink/65">
+                                <span class="mt-[8px] h-1 w-1 shrink-0 rounded-full bg-gold"></span>
+                                Cancellations made less than 24 hours before your appointment, as well as no-shows, may affect your ability to book future appointments.
+                            </li>
+                            <li class="flex gap-3 text-[13.5px] leading-relaxed text-ink/65">
+                                <span class="mt-[8px] h-1 w-1 shrink-0 rounded-full bg-gold"></span>
+                                If you need to reschedule due to an emergency, please contact us as soon as possible. We review each situation individually and will do our best to find another available time.
+                            </li>
+                            <li class="flex gap-3 text-[13.5px] leading-relaxed text-ink/65">
+                                <span class="mt-[8px] h-1 w-1 shrink-0 rounded-full bg-gold"></span>
+                                If you arrive more than 15 minutes late, we may need to adjust the treatment duration to avoid affecting subsequent appointments.
+                            </li>
+                        </ul>
+                    </section>
+
+                    <section>
+                        <div class="flex items-center gap-3">
+                            <span class="h-px w-8 bg-gold"></span>
+                            <h2 class="font-heading text-[26px] leading-tight text-ink sm:text-[30px]">Before Your Appointment</h2>
+                        </div>
+
+                        <ul class="mt-4 space-y-3">
+                            <li class="flex gap-3 text-[13.5px] leading-relaxed text-ink/65">
+                                <span class="mt-[8px] h-1 w-1 shrink-0 rounded-full bg-gold"></span>
+                                Your first visit includes a skin assessment. Please bring your current skincare products or photos of them.
+                            </li>
+                            <li class="flex gap-3 text-[13.5px] leading-relaxed text-ink/65">
+                                <span class="mt-[8px] h-1 w-1 shrink-0 rounded-full bg-gold"></span>
+                                Chemical peels and certain advanced treatments are not performed during the first appointment and require a prior assessment.
+                            </li>
+                            <li class="flex gap-3 text-[13.5px] leading-relaxed text-ink/65">
+                                <span class="mt-[8px] h-1 w-1 shrink-0 rounded-full bg-gold"></span>
+                                Please let us know if you are pregnant, breastfeeding, taking medication, using retinoids, or have any medical conditions or allergies.
+                            </li>
+                            <li class="flex gap-3 text-[13.5px] leading-relaxed text-ink/65">
+                                <span class="mt-[8px] h-1 w-1 shrink-0 rounded-full bg-gold"></span>
+                                Avoid alcohol and intense sun exposure for 24 hours before your session. If you are receiving a facial treatment, please arrive without makeup.
+                            </li>
+                        </ul>
+                    </section>
+
+                    <section>
+                        <div class="flex items-center gap-3">
+                            <span class="h-px w-8 bg-gold"></span>
+                            <h2 class="font-heading text-[26px] leading-tight text-ink sm:text-[30px]">During Your Visit</h2>
+                        </div>
+
+                        <ul class="mt-4 space-y-3">
+                            <li class="flex gap-3 text-[13.5px] leading-relaxed text-ink/65">
+                                <span class="mt-[8px] h-1 w-1 shrink-0 rounded-full bg-gold"></span>
+                                Please arrive 10 minutes early to complete your client intake form and allow us to begin your appointment comfortably and on time.
+                            </li>
+                            <li class="flex gap-3 text-[13.5px] leading-relaxed text-ink/65">
+                                <span class="mt-[8px] h-1 w-1 shrink-0 rounded-full bg-gold"></span>
+                                To maintain a peaceful studio environment, we ask that you keep your phone on silent and avoid bringing companions who do not have an appointment.
+                            </li>
+                            <li class="flex gap-3 text-[13.5px] leading-relaxed text-ink/65">
+                                <span class="mt-[8px] h-1 w-1 shrink-0 rounded-full bg-gold"></span>
+                                Clients under 18 must be accompanied by a parent or legal guardian, who must sign the consent form.
+                            </li>
+                            <li class="flex gap-3 text-[13.5px] leading-relaxed text-ink/65">
+                                <span class="mt-[8px] h-1 w-1 shrink-0 rounded-full bg-gold"></span>
+                                Before-and-after photos are taken only with your express permission.
+                            </li>
+                        </ul>
+                    </section>
+
+                    <section>
+                        <div class="flex items-center gap-3">
+                            <span class="h-px w-8 bg-gold"></span>
+                            <h2 class="font-heading text-[26px] leading-tight text-ink sm:text-[30px]">Pricing & Payments</h2>
+                        </div>
+
+                        <ul class="mt-4 space-y-3">
+                            <li class="flex gap-3 text-[13.5px] leading-relaxed text-ink/65">
+                                <span class="mt-[8px] h-1 w-1 shrink-0 rounded-full bg-gold"></span>
+                                Published prices are per session and may be updated without prior notice.
+                            </li>
+                            <li class="flex gap-3 text-[13.5px] leading-relaxed text-ink/65">
+                                <span class="mt-[8px] h-1 w-1 shrink-0 rounded-full bg-gold"></span>
+                                The final price may vary depending on the professional assessment, the amount of product required, or the treatment area.
+                            </li>
+                            <li class="flex gap-3 text-[13.5px] leading-relaxed text-ink/65">
+                                <span class="mt-[8px] h-1 w-1 shrink-0 rounded-full bg-gold"></span>
+                                We accept cash, debit cards, and credit cards.
+                            </li>
+                            <li class="flex gap-3 text-[13.5px] leading-relaxed text-ink/65">
+                                <span class="mt-[8px] h-1 w-1 shrink-0 rounded-full bg-gold"></span>
+                                Treatment packages are offered at special pricing and must be used within the period specified at the time of purchase.
+                            </li>
+                        </ul>
+                    </section>
+                </div>
+
+                <div class="mt-12 rounded-sm border border-gold/30 bg-white p-6 sm:p-8">
+                    <h2 class="font-heading text-2xl text-ink">Need to Adjust Your Appointment?</h2>
+
+                    <p class="mt-2 text-[13px] leading-relaxed text-ink/60">
+                        Send us a message or call us at 469-732-2922, and we will help you find the best time.
+                    </p>
+
+                    <div class="mt-5 flex flex-col gap-3 sm:flex-row">
+                        <a
+                            href="https://wa.me/14697322922?text=Hello%20Elixir%20Beauty%20Lab.%20I%20would%20like%20information%20about%20booking%20an%20appointment."
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-7 text-[11px] font-medium uppercase tracking-[0.18em] text-cream transition hover:bg-ink-soft"
+                        >
+                            Message Us on WhatsApp
+
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="24"
+                                height="24"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                class="lucide lucide-arrow-up-right h-4 w-4 text-gold"
+                            >
+                                <path d="M7 7h10v10"></path>
+                                <path d="M7 17 17 7"></path>
+                            </svg>
+                        </a>
+
+                        <a
+                            class="inline-flex h-12 items-center justify-center rounded-full border border-ink/20 px-7 text-[11px] font-medium uppercase tracking-[0.18em] text-ink/70 transition hover:border-gold hover:text-gold"
+                            href="/faq"
+                            data-discover="true"
+                        >
+                            View FAQs
+                        </a>
+                    </div>
+                </div>
+
+                <p class="mt-10 border-t border-ink/10 pt-6 text-[11px] uppercase tracking-[0.16em] text-ink/40">
+                    Last updated · 2026
+                </p>
+            </div>
+        </section>
+    </main>
+</Layout>

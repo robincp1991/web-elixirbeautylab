@@ -1,0 +1,318 @@
+---
+import { getServices } from "../../lib/api";
+
+interface Service {
+    id: string;
+    category: string | null;
+    name: string;
+    description: string;
+    price: number;
+    duration: number | null;
+    sort_order: number;
+}
+
+interface ServiceGroup {
+    name: string;
+    services: Service[];
+}
+
+let groups: ServiceGroup[] = [];
+
+try {
+    const data = await getServices();
+
+    const grouped = new Map<string, Service[]>();
+
+    for (const service of data as Service[]) {
+        const groupName = service.category?.trim() || "Other Services";
+
+        if (!grouped.has(groupName)) {
+            grouped.set(groupName, []);
+        }
+
+        grouped.get(groupName)!.push(service);
+    }
+
+    groups = Array.from(grouped, ([name, services]) => ({
+        name,
+        services,
+    }));
+
+} catch (error) {
+    console.error("Error loading services from API:", error);
+}
+
+const WHATSAPP_NUMBER = "14697322922";
+
+function formatPrice(price: Service["price"]) {
+    if (price === null || price === undefined || String(price).trim() === "") {
+        return "";
+    }
+
+    const value = String(price).trim();
+
+    if (value.includes("$")) {
+        return value;
+    }
+
+    const numericValue = Number(value.replace(/,/g, ""));
+
+    if (Number.isFinite(numericValue)) {
+        return `$${numericValue.toLocaleString("en-US")}`;
+    }
+
+    return value;
+}
+
+function formatDuration(duration: Service["duration"]) {
+    if (duration === null || duration === undefined || String(duration).trim() === "") {
+        return "";
+    }
+
+    const value = String(duration).trim();
+
+    return /^\d+(?:[.,]\d+)?$/.test(value)
+        ? `${value} min`
+        : value;
+}
+
+function whatsappLink(service: Service) {
+    const message = `Hello Elixir Beauty Lab. I'm interested in booking: ${service.name}${service.price ? ` (${formatPrice(service.price)})` : ""}. What is your availability?`;
+
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
+const generalWhatsAppLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+    "Hello Elixir Beauty Lab. I would like more information about booking an appointment."
+)}`;
+---
+
+<section id="prices" class="bg-secondary/70 py-16 sm:py-24">
+    <div class="mx-auto max-w-5xl px-5">
+
+        <!-- Header -->
+        <div class="mx-auto max-w-2xl text-center">
+            <div class="flex items-center justify-center gap-3">
+                <span class="h-px w-8 bg-gold sm:w-12"></span>
+
+                <p class="eyebrow whitespace-nowrap">
+                    Menu & Pricing
+                </p>
+
+                <span class="h-px w-8 bg-gold sm:w-12"></span>
+            </div>
+
+            <h2 class="mt-4 font-heading text-[32px] leading-tight text-ink sm:text-[42px]">
+                Our Treatment Menu
+            </h2>
+
+            <p class="mt-4 text-[14px] leading-relaxed text-ink/60 sm:text-[15px]">
+                Each treatment protocol is personalized based on your skin assessment.
+                Tap any service to book through WhatsApp.
+            </p>
+        </div>
+
+        <!-- Pricing accordion -->
+        <div class="mt-10 space-y-4">
+
+            {groups.map((group, index) => (
+                    <details
+                            open={index === 0}
+                            class="pricing-group rounded-sm border border-ink/10 bg-cream px-5 sm:px-7"
+                    >
+
+                        <!-- Group header -->
+                        <summary
+                                class="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left [&::-webkit-details-marker]:hidden"
+                        >
+                        <span class="flex min-w-0 flex-1 items-center justify-between gap-4">
+                            <span class="font-heading text-[22px] leading-tight text-ink sm:text-[26px]">
+                                {group.name}
+                            </span>
+
+                            <span class="shrink-0 text-[11px] uppercase tracking-[0.18em] text-ink/40">
+                                {group.services.length}{" "}
+                                {group.services.length === 1 ? "service" : "services"}
+                            </span>
+                        </span>
+
+                            <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="24"
+                                    height="24"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    class="pricing-chevron h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200"
+                            >
+                                <path d="m6 9 6 6 6-6"></path>
+                            </svg>
+                        </summary>
+
+                        <!-- Group content -->
+                        <div class="overflow-hidden pb-6">
+
+                            {index === 0 && (
+                                    <p class="mb-4 text-[12px] leading-relaxed text-ink/50">
+                                        All facials include extractions and professional equipment when appropriate,
+                                        based on your skin's condition and the selected treatment.
+                                    </p>
+                            )}
+
+                            <ul class="divide-y divide-ink/10 border-t border-ink/10">
+
+                                {group.services.map((service) => (
+                                        <li>
+                                            <a
+                                                    href={whatsappLink(service)}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    class="group flex flex-col gap-1 py-4 transition-colors sm:flex-row sm:items-start sm:justify-between sm:gap-6"
+                                            >
+                                                <div class="min-w-0 flex-1">
+
+                                                    <div class="flex flex-wrap items-baseline gap-x-3">
+                                                        <h3 class="font-heading text-[19px] leading-snug text-ink transition-colors group-hover:text-gold sm:text-[21px]">
+                                                            {service.name}
+                                                        </h3>
+
+                                                        {formatDuration(service.duration) && (
+                                                                <span class="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.12em] text-ink/40">
+                                                        <svg
+                                                                xmlns="http://www.w3.org/2000/svg"
+                                                                width="24"
+                                                                height="24"
+                                                                viewBox="0 0 24 24"
+                                                                fill="none"
+                                                                stroke="currentColor"
+                                                                stroke-width="2"
+                                                                stroke-linecap="round"
+                                                                stroke-linejoin="round"
+                                                                class="h-3 w-3"
+                                                        >
+                                                            <circle cx="12" cy="12" r="10"></circle>
+                                                            <polyline points="12 6 12 12 16 14"></polyline>
+                                                        </svg>
+
+                                                                    {formatDuration(service.duration)}
+                                                    </span>
+                                                        )}
+                                                    </div>
+
+                                                    {service.description && (
+                                                            <p class="mt-1.5 text-[12.5px] leading-relaxed text-ink/55">
+                                                                {service.description}
+                                                            </p>
+                                                    )}
+
+                                                    <span class="mt-2 inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.2em] text-gold transition-opacity">
+                                                Book Now
+
+                                                <svg
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                        width="24"
+                                                        height="24"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        stroke-width="2"
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                        class="h-3 w-3"
+                                                >
+                                                    <path d="M7 7h10v10"></path>
+                                                    <path d="M7 17 17 7"></path>
+                                                </svg>
+                                            </span>
+
+                                                </div>
+
+                                                {formatPrice(service.price) && (
+                                                        <span class="shrink-0 font-heading text-[22px] text-ink sm:text-[24px]">
+                                                {formatPrice(service.price)}
+                                            </span>
+                                                )}
+                                            </a>
+                                        </li>
+                                ))}
+
+                            </ul>
+                        </div>
+                    </details>
+                ))}
+
+                </div>
+
+                <!-- Important information -->
+                <div class="mt-10 rounded-sm border border-gold/30 bg-cream p-6 sm:p-8">
+
+                    <p class="eyebrow">
+                        Important Information
+                    </p>
+
+                    <ul class="mt-4 space-y-3">
+
+                        <li class="flex gap-3 text-[12.5px] leading-relaxed text-ink/60">
+                            <span class="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-gold"></span>
+                            All treatments are personalized based on the skin assessment and each client's individual
+                            needs.
+                        </li>
+
+                        <li class="flex gap-3 text-[12.5px] leading-relaxed text-ink/60">
+                            <span class="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-gold"></span>
+                            Peels are not performed during the first visit; the appropriate treatment is determined
+                            after an assessment.
+                        </li>
+
+                        <li class="flex gap-3 text-[12.5px] leading-relaxed text-ink/60">
+                            <span class="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-gold"></span>
+                            Results vary from person to person. Some treatments require follow-up appointments and
+                            consistency with at-home skincare.
+                        </li>
+
+                        <li class="flex gap-3 text-[12.5px] leading-relaxed text-ink/60">
+                            <span class="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-gold"></span>
+                            Prices are subject to change. For information and appointments, please contact the studio
+                            directly.
+                        </li>
+
+                    </ul>
+
+                    <a
+                            href={generalWhatsAppLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-7 text-[11px] font-medium uppercase tracking-[0.18em] text-cream transition hover:bg-ink-soft"
+                    >
+                        Check Availability
+
+                        <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="24"
+                                height="24"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                class="h-4 w-4 text-gold"
+                        >
+                            <path d="M7 7h10v10"></path>
+                            <path d="M7 17 17 7"></path>
+                        </svg>
+                    </a>
+
+                </div>
+
+                </div>
+                </section>
+
+                <style>
+                    .pricing-group[open] .pricing-chevron {
+                        transform: rotate(180deg);
+                    }
+                </style>

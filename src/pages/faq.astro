@@ -1,0 +1,180 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+const seo = {
+    title: "Elixir Beauty Lab | Frequently Asked Questions",
+    description:
+        "Find answers to common questions about our facial treatments, appointments, pricing, hours, and services. Get all the information you need before your visit.",
+    type: "website",
+    noindex: false,
+} as const;
+
+interface FAQ {
+    id: string;
+    question: string | null;
+    answer: string | null;
+    category: string | null;
+    sort_order: number | null;
+}
+
+// The FAQ endpoint is not available in the API yet.
+const faqs: FAQ[] = [];
+const error = null;
+
+// Group FAQs by category.
+const groups = new Map<string, FAQ[]>();
+
+for (const faq of faqs) {
+    const category = faq.category?.trim() || "General";
+
+    if (!groups.has(category)) {
+        groups.set(category, []);
+    }
+
+    groups.get(category)!.push(faq);
+}
+
+const faqGroups = Array.from(groups.entries()).map(([category, items]) => ({
+    category,
+    label: category,
+    items,
+}));
+---
+
+<Layout {...seo}>
+    <main>
+        <section class="relative overflow-hidden bg-ink pb-14 pt-14 sm:pb-16 sm:pt-16">
+            <div class="pointer-events-none absolute -left-24 top-0 h-72 w-72 rounded-full bg-gold/10 blur-3xl"></div>
+            <div class="pointer-events-none absolute -right-20 bottom-0 h-72 w-72 rounded-full bg-gold/5 blur-3xl"></div>
+
+            <div class="relative mx-auto max-w-4xl px-5 text-center">
+                <p class="eyebrow">Frequently Asked Questions</p>
+
+                <h1 class="mt-4 font-heading text-[34px] leading-[1.1] text-cream sm:text-[50px]">
+                    Everything You Need to Know
+                </h1>
+
+                <p class="mx-auto mt-5 max-w-xl text-[14px] leading-relaxed text-cream/60 sm:text-[15px]">
+                    Find answers to our most frequently asked questions about treatments,
+                    appointments, and how to care for your skin after each session.
+                </p>
+            </div>
+        </section>
+
+        <section class="py-14 sm:py-20">
+            <div class="mx-auto max-w-3xl px-5">
+
+                {error ? (
+                    <div class="rounded-sm border border-red-200 bg-red-50 p-6 text-center">
+                        <p class="text-sm text-red-700">
+                            We're unable to load the frequently asked questions right now.
+                            Please try again later or contact us directly.
+                        </p>
+                    </div>
+                ) : faqGroups.length > 0 ? (
+                    faqGroups.map((group) => (
+                        <div class="mt-12 first:mt-0">
+                            <div class="flex items-center gap-3">
+                                <span class="h-px w-8 bg-gold"></span>
+
+                                <h2 class="font-heading text-[26px] leading-tight text-ink sm:text-[32px]">
+                                    {group.label}
+                                </h2>
+                            </div>
+
+                            <div class="mt-6 space-y-3">
+                                {group.items.map((faq) => (
+                                    <details
+                                        class="group rounded-sm border border-ink/10 bg-white px-5 sm:px-6"
+                                    >
+                                        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-left marker:content-none [&::-webkit-details-marker]:hidden">
+                                            <span class="pr-2 font-heading text-[19px] leading-snug text-ink sm:text-[21px]">
+                                                {faq.question}
+                                            </span>
+
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                width="24"
+                                                height="24"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                class="h-4 w-4 shrink-0 text-ink/50 transition-transform duration-200 group-open:rotate-180"
+                                            >
+                                                <path d="m6 9 6 6 6-6"></path>
+                                            </svg>
+                                        </summary>
+
+                                        {faq.answer && (
+                                            <div class="border-t border-ink/10 pb-5 pt-4 text-sm leading-relaxed text-ink/65 whitespace-pre-line">
+                                                {faq.answer}
+                                            </div>
+                                        )}
+                                    </details>
+                                ))}
+                            </div>
+                        </div>
+                    ))
+                ) : (
+                    <div class="py-12 text-center">
+                        <p class="font-heading text-xl text-ink">
+                            No questions available yet.
+                        </p>
+
+                        <p class="mt-2 text-sm text-ink/60">
+                            Please contact us if you need any information.
+                        </p>
+                    </div>
+                )}
+
+                <div class="mt-14 rounded-sm border border-gold/30 bg-cream p-6 text-center sm:p-8">
+                    <h2 class="font-heading text-2xl text-ink">
+                        Have Another Question?
+                    </h2>
+
+                    <p class="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-ink/60">
+                        Send us a message and we'll get back to you personally
+                        to help you choose the right treatment for your skin.
+                    </p>
+
+                    <div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+                        <a
+                            href="https://wa.me/14697322922?text=Hello%20Elixir%20Beauty%20Lab.%20I%20would%20like%20more%20information%20about%20booking%20an%20appointment."
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-7 text-[11px] font-medium uppercase tracking-[0.18em] text-cream transition hover:bg-ink-soft"
+                        >
+                            Ask Us on WhatsApp
+
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="24"
+                                height="24"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                class="h-4 w-4 text-gold"
+                            >
+                                <path d="M7 7h10v10"></path>
+                                <path d="M7 17 17 7"></path>
+                            </svg>
+                        </a>
+
+                        <a
+                            class="inline-flex h-12 items-center justify-center rounded-full border border-ink/20 px-7 text-[11px] font-medium uppercase tracking-[0.18em] text-ink/70 transition hover:border-gold hover:text-gold"
+                            href="/contact"
+                        >
+                            Contact Us
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</Layout>

@@ -1,0 +1,168 @@
+---
+import { getServices, type Service as ApiService } from "../../lib/api";
+
+interface Service {
+    id: string;
+    name: string;
+    category: string | null;
+    description: string | null;
+    image?: string | null;
+    benefits?: string[];
+    price?: number;
+    duration?: number | null;
+    sort_order: number;
+}
+
+interface ServiceCategory {
+    name: string;
+    services: Service[];
+    images: string[];
+}
+
+let categories: ServiceCategory[] = [];
+
+try {
+    const data = await getServices();
+
+    const grouped = new Map<string, Service[]>();
+
+    for (const service of data as ApiService[]) {
+        const categoryName = service.category?.trim() || "Other Services";
+
+        if (!grouped.has(categoryName)) {
+            grouped.set(categoryName, []);
+        }
+
+        grouped.get(categoryName)!.push(service);
+    }
+
+    categories = Array.from(grouped, ([name, services]) => ({
+        name,
+        services,
+        images: services
+            .map((service) => service.image)
+            .filter((image): image is string => Boolean(image?.trim())),
+    }));
+} catch (error) {
+    console.error("Error loading service categories:", error);
+}
+
+const WHATSAPP_NUMBER = "14697322922";
+
+function whatsappLink(categoryName: string) {
+    const message = `Hello Elixir Beauty Lab. I'm interested in learning more about the treatments in the ${categoryName} category. Could you provide me with more information?`;
+
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+---
+
+<section id="services" class="bg-cream py-16 sm:py-24">
+    <div class="mx-auto max-w-6xl px-5">
+
+        <div class="mx-auto max-w-2xl text-center">
+            <div class="flex items-center justify-center gap-3">
+                <span class="h-px w-8 bg-gold sm:w-12"></span>
+                <p class="eyebrow whitespace-nowrap">Our Services</p>
+                <span class="h-px w-8 bg-gold sm:w-12"></span>
+            </div>
+
+            <h2 class="mt-4 font-heading text-[32px] leading-tight text-ink sm:text-[42px]">
+                Beauty in Every Detail
+            </h2>
+
+            <p class="mt-4 text-[14px] leading-relaxed text-ink/60 sm:text-[15px]">
+                Enjoy a complete facial care experience,
+                with results that enhance your natural beauty.
+            </p>
+        </div>
+
+        <div class="mt-12 grid gap-6 sm:mt-16 sm:grid-cols-2 lg:grid-cols-3">
+
+            {categories.map((category) => {
+                const initialImage = category.images.length
+                    ? category.images[Math.floor(Math.random() * category.images.length)]
+                    : null;
+
+                const whatsappUrl = whatsappLink(category.name);
+
+                return (
+                        <a
+                                href={whatsappUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="group flex flex-col overflow-hidden rounded-sm border border-ink/10 bg-white transition duration-300 hover:-translate-y-1 hover:border-gold/50 hover:shadow-[0_18px_40px_-24px_rgba(26,26,26,0.4)]"
+                        >
+                            <div class="relative overflow-hidden">
+                                <div class="relative h-[260px] w-full overflow-hidden sm:h-[300px]">
+                                    {initialImage && (
+                                            <img
+                                                    src={initialImage}
+                                                    data-category-images={JSON.stringify(category.images)}
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                    class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                                                    alt={category.name}
+                                            />
+                                    )}
+                                </div>
+                            </div>
+
+                            <div class="flex flex-1 flex-col p-6">
+                                <h3 class="font-heading text-2xl text-ink">
+                                    {category.name}
+                                </h3>
+
+                                <p class="mt-3 flex-1 text-[13.5px] leading-relaxed text-ink/60">
+                                    {category.services.length} {category.services.length === 1
+                                    ? "treatment available"
+                                    : "treatments available"}
+                                </p>
+
+                                <div class="mt-6 flex items-center justify-between border-t border-ink/10 pt-5">
+                                <span class="text-[11px] uppercase tracking-[0.2em] text-ink/45">
+                                    Explore Treatments
+                                </span>
+
+                                    <span class="flex h-10 w-10 items-center justify-center rounded-full border border-gold/60 text-gold transition group-hover:bg-gold group-hover:text-ink">
+                                    <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="24"
+                                            height="24"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            class="h-4 w-4"
+                                    >
+                                        <path d="M7 7h10v10"></path>
+                                        <path d="M7 17 17 7"></path>
+                                    </svg>
+                                </span>
+                                </div>
+                            </div>
+                        </a>
+                );
+            })}
+
+        </div>
+    </div>
+</section>
+
+<script>
+    document.querySelectorAll<HTMLImageElement>("img[data-category-images]").forEach((img) => {
+        try {
+            const images: string[] = JSON.parse(
+                img.dataset.categoryImages || "[]"
+            );
+
+            if (images.length > 0) {
+                const randomIndex = Math.floor(Math.random() * images.length);
+                img.src = images[randomIndex];
+            }
+        } catch (error) {
+            console.error("Error selecting category image:", error);
+        }
+    });
+</script>

@@ -1,0 +1,31 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+const seo = {
+    title: "Elixir Beauty Lab | Beauty & Skincare Blog",
+    description: "Discover tips, recommendations, and articles about facial treatments, skincare, beauty, and wellness. Learn how to care for your skin with Elixir Beauty Lab in Rockwall, Texas.",
+    type: "website",
+    noindex: false,
+} as const;
+---
+
+<Layout {...seo}>
+    <main class="flex min-h-screen items-center justify-center bg-ink px-6 py-20 text-center">
+        <div class="mx-auto max-w-2xl">
+            <span class="mb-6 block text-[10px] uppercase tracking-[0.35em] text-gold">
+                Coming Soon
+            </span>
+
+            <h1 class="mb-6 font-heading text-5xl font-light leading-tight text-cream sm:text-6xl md:text-7xl">
+                Something beautiful is
+                <span class="block italic text-gold">on its way.</span>
+            </h1>
+
+            <p class="mx-auto max-w-lg text-sm leading-7 text-cream/60 sm:text-base">
+                We're preparing a space to share skincare tips,
+                beauty secrets, and professional recommendations
+                to help you understand, care for, and love your skin.
+            </p>
+        </div>
+    </main>
+</Layout>

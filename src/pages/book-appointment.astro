@@ -1,0 +1,118 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+export const prerender = false;
+
+---
+
+<Layout
+    title="Book an Appointment | Elixir Beauty Lab"
+    description="Book your next beauty and skincare appointment at Elixir Beauty Lab."
+    noindex={true}
+>
+    <main class="min-h-screen bg-ink px-5 py-16 sm:py-24">
+        <div class="mx-auto max-w-4xl">
+            <header class="mb-12 text-center">
+                <p class="mb-3 text-xs uppercase tracking-[0.25em] text-gold">
+                    Elixir Beauty Lab
+                </p>
+
+                <h1 class="font-serif text-4xl text-cream sm:text-5xl">
+                    Book an Appointment
+                </h1>
+
+                <p class="mx-auto mt-5 max-w-xl text-sm leading-7 text-cream/60">
+                    Your skincare journey starts here. Choose your treatment
+                    and find a time that works for you.
+                </p>
+            </header>
+
+            <section class="rounded-2xl border border-gold/20 bg-secondary p-6 sm:p-10">
+                <div class="mb-8 flex items-center justify-between">
+                    <div>
+                        <h2 class="font-serif text-2xl text-cream">
+                            Your Appointment
+                        </h2>
+                        <p class="mt-2 text-sm text-cream/50">
+                            Booking experience coming soon.
+                        </p>
+                    </div>
+
+                    <span class="rounded-full border border-gold/30 px-3 py-1 text-[10px] uppercase tracking-widest text-gold">
+                        Coming Soon
+                    </span>
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="rounded-xl border border-cream/10 bg-ink/50 p-5">
+                        <span class="text-xs uppercase tracking-widest text-cream/40">
+                            Step 01
+                        </span>
+                        <h3 class="mt-3 font-serif text-xl text-cream">
+                            Choose a Service
+                        </h3>
+                        <p class="mt-2 text-sm leading-6 text-cream/50">
+                            Explore our treatments and select the service that
+                            best fits your skincare needs.
+                        </p>
+                    </div>
+
+                    <div class="rounded-xl border border-cream/10 bg-ink/50 p-5">
+                        <span class="text-xs uppercase tracking-widest text-cream/40">
+                            Step 02
+                        </span>
+                        <h3 class="mt-3 font-serif text-xl text-cream">
+                            Select a Date
+                        </h3>
+                        <p class="mt-2 text-sm leading-6 text-cream/50">
+                            Find an available date and appointment time.
+                        </p>
+                    </div>
+
+                    <div class="rounded-xl border border-cream/10 bg-ink/50 p-5">
+                        <span class="text-xs uppercase tracking-widest text-cream/40">
+                            Step 03
+                        </span>
+                        <h3 class="mt-3 font-serif text-xl text-cream">
+                            Review Your Booking
+                        </h3>
+                        <p class="mt-2 text-sm leading-6 text-cream/50">
+                            Check your appointment details before confirming.
+                        </p>
+                    </div>
+
+                    <div class="rounded-xl border border-cream/10 bg-ink/50 p-5">
+                        <span class="text-xs uppercase tracking-widest text-cream/40">
+                            Step 04
+                        </span>
+                        <h3 class="mt-3 font-serif text-xl text-cream">
+                            You're All Set
+                        </h3>
+                        <p class="mt-2 text-sm leading-6 text-cream/50">
+                            Keep track of your upcoming appointments in your
+                            account.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mt-8 border-t border-cream/10 pt-6">
+                    <p class="text-xs text-cream/40">
+                        Signed in as
+                    </p>
+                    <p class="mt-1 break-all text-sm text-cream">
+                        {user?.email}
+                    </p>
+                </div>
+            </section>
+
+            <div class="mt-8 text-center">
+                <a
+                    href="/my-bookings"
+                    class="text-sm text-gold transition hover:text-cream"
+                >
+                    View My Bookings →
+                </a>
+            </div>
+        </div>
+    </main>
+</Layout>

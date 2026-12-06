@@ -1,0 +1,87 @@
+---
+
+interface GalleryPhoto {
+    id: number;
+    src: string;
+    alt: string | null;
+    category: string | null;
+    sort_order: number;
+}
+
+// The gallery endpoint is not available in the API yet.
+const photos: GalleryPhoto[] = [];
+---
+
+<section id="gallery" class="bg-cream py-16 sm:py-24">
+    <div class="mx-auto max-w-6xl px-5">
+
+        <div class="mx-auto max-w-2xl text-center">
+            <div class="flex items-center justify-center gap-3">
+                <span class="h-px w-8 bg-gold sm:w-12"></span>
+
+                <p class="eyebrow whitespace-nowrap">
+                    Gallery
+                </p>
+
+                <span class="h-px w-8 bg-gold sm:w-12"></span>
+            </div>
+
+            <h2 class="mt-4 font-heading text-[32px] leading-tight text-ink sm:text-[42px]">
+                Beauty in Every Detail
+            </h2>
+
+            <p class="mt-4 text-[14px] leading-relaxed text-ink/60 sm:text-[15px]">
+                Textures, tools, and rituals from
+                our studio in Rockwall.
+            </p>
+        </div>
+
+        <div class="mt-10 grid grid-cols-2 gap-3 sm:mt-14 sm:gap-4 lg:grid-cols-4">
+
+            {photos.map((photo, index) => (
+                <div
+                    data-aos="zoom-in"
+                    data-aos-delay={index * 80}
+                    class="group relative overflow-hidden rounded-sm border border-ink/10"
+                >
+                    <div class="relative h-[180px] w-full overflow-hidden sm:h-[280px] lg:h-[320px]">
+                        <img
+                            src={photo.src}
+                            alt={photo.alt || "Elixir Beauty Lab Gallery"}
+                            loading="lazy"
+                            decoding="async"
+                            class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                    </div>
+                </div>
+            ))}
+
+        </div>
+
+        <div class="mt-10 flex justify-center sm:mt-12">
+            <a
+                class="group inline-flex h-12 items-center gap-3 rounded-full border border-ink/20 px-8 text-[10.5px] font-medium uppercase tracking-[0.18em] text-ink/75 transition hover:border-gold hover:text-gold"
+                href="/gallery"
+            >
+                View More
+
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="h-4 w-4 text-gold transition-transform group-hover:translate-x-1"
+                >
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path>
+                </svg>
+            </a>
+        </div>
+
+    </div>
+</section>

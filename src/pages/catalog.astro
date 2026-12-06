@@ -1,0 +1,294 @@
+
+---
+import Layout from "../layouts/Layout.astro";
+import { getServices } from "../lib/api";
+
+interface Price {
+    id: string;
+    category: string;
+    name: string;
+    description: string;
+    benefits: string[] | string | null;
+    price: number;
+    duration: number | null;
+    sort_order: number;
+}
+
+let prices: Price[] = [];
+let apiError = false;
+
+try {
+    prices = await getServices();
+} catch (error) {
+    console.error("Error loading services from API:", error);
+    apiError = true;
+}
+
+const groups = [
+    ...new Set(
+        prices
+            .map((item) => item.category)
+            .filter(Boolean)
+    ),
+];
+
+const formatPrice = (price: string | number) => {
+    const value = String(price).trim();
+
+    if (value.startsWith("$")) return value;
+
+    const numericPrice = Number(value);
+
+    return value !== "" && Number.isFinite(numericPrice)
+        ? `$${numericPrice.toLocaleString("en-US")}`
+        : value;
+};
+
+const getBenefits = (benefits: Price["benefits"]): string[] => {
+    if (!benefits) return [];
+
+    if (Array.isArray(benefits)) return benefits;
+
+    return [benefits];
+};
+
+const seo = {
+    title: "Elixir Beauty Lab | Our Services",
+    description:
+        "Explore our collection of facial treatments and specialized skincare services. Find the right treatment for your skin at Elixir Beauty Lab in Rockwall, Texas.",
+    type: "website",
+    noindex: false,
+} as const;
+---
+
+<Layout {...seo}>
+    <main>
+        <section class="relative overflow-hidden bg-ink pb-14 pt-14 sm:pb-16 sm:pt-16">
+            <div class="pointer-events-none absolute -left-24 top-0 h-72 w-72 rounded-full bg-gold/10 blur-3xl"></div>
+            <div class="pointer-events-none absolute -right-20 bottom-0 h-72 w-72 rounded-full bg-gold/5 blur-3xl"></div>
+
+            <div class="relative mx-auto max-w-4xl px-5 text-center">
+                <p class="eyebrow">Our Services</p>
+
+                <h1 class="mt-4 font-heading text-[34px] leading-[1.1] text-cream sm:text-[50px]">
+                    Treatments Designed for Your Skin
+                </h1>
+
+                <p class="mx-auto mt-5 max-w-xl text-[14px] leading-relaxed text-cream/60 sm:text-[15px]">
+                    Explore our treatments, their benefits, and duration.
+                    Every service is personalized based on a professional skin assessment.
+                </p>
+            </div>
+        </section>
+
+        <section class="py-14 sm:py-20">
+            <div class="mx-auto max-w-6xl px-5">
+
+                <!-- Filters -->
+                <div class="flex flex-wrap justify-center gap-2">
+                    <button
+                        type="button"
+                        data-filter="all"
+                        aria-pressed="true"
+                        class="inline-flex h-10 items-center rounded-full px-5 text-[10.5px] font-medium uppercase tracking-[0.16em] transition border border-ink/15 bg-ink text-cream"
+                    >
+                        All
+                    </button>
+
+                    {groups.map((group) => (
+                        <button
+                            type="button"
+                            data-filter={group}
+                            aria-pressed="false"
+                            class="inline-flex h-10 items-center rounded-full px-5 text-[10.5px] font-medium uppercase tracking-[0.16em] transition border border-ink/15 text-ink/55 hover:border-gold hover:text-gold"
+                        >
+                            {group}
+                        </button>
+                    ))}
+                </div>
+
+                <!-- Service Cards -->
+                <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {prices.map((item) => {
+                        const benefits = getBenefits(item.benefits);
+                        const displayPrice = formatPrice(item.price);
+
+                        const whatsappMessage = encodeURIComponent(
+                            `Hello Elixir Beauty Lab! I'm interested in booking: ${item.name} (${displayPrice}). What is your availability?`
+                        );
+
+                        return (
+                            <article
+                                data-service-card
+                                data-group={item.category}
+                                class="flex h-full flex-col overflow-hidden rounded-sm border border-ink/10 bg-white transition hover:border-gold/40"
+                            >
+                                <div class="flex flex-1 flex-col p-6 sm:p-7">
+                                    <p class="text-[9.5px] uppercase tracking-[0.2em] text-gold">
+                                        {item.category}
+                                    </p>
+
+                                    <h3 class="mt-2 font-heading text-[22px] leading-snug text-ink sm:text-[24px]">
+                                        {item.name}
+                                    </h3>
+
+                                    <p class="mt-3 text-[13px] leading-relaxed text-ink/60">
+                                        {item.description}
+                                    </p>
+
+                                    {benefits.length > 0 && (
+                                        <ul class="mt-4 space-y-2">
+                                            {benefits.map((benefit) => (
+                                                <li class="flex gap-2 text-[12.5px] leading-relaxed text-ink/65">
+                                                    <svg
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                        width="24"
+                                                        height="24"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        stroke-width="2"
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                        class="lucide lucide-check mt-[3px] h-3.5 w-3.5 shrink-0 text-gold"
+                                                    >
+                                                        <path d="M20 6 9 17l-5-5"></path>
+                                                    </svg>
+
+                                                    {benefit}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    )}
+
+                                    <div class="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 pt-5">
+                                        <div>
+                                            <p class="font-heading text-xl text-ink">
+                                                {displayPrice}
+                                            </p>
+
+                                            {item.duration && (
+                                                <p class="mt-1 inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.14em] text-ink/40">
+                                                    <svg
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                        width="24"
+                                                        height="24"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        stroke-width="2"
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                        class="lucide lucide-clock h-3 w-3"
+                                                    >
+                                                        <circle cx="12" cy="12" r="10"></circle>
+                                                        <polyline points="12 6 12 12 16 14"></polyline>
+                                                    </svg>
+
+                                                    {item.duration} min
+                                                </p>
+                                            )}
+                                        </div>
+
+                                        <a
+                                            href={`https://wa.me/14697322922?text=${whatsappMessage}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="inline-flex h-10 items-center gap-2 rounded-full bg-ink px-5 text-[10.5px] font-medium uppercase tracking-[0.16em] text-cream transition hover:bg-ink-soft"
+                                        >
+                                            Book Now
+
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                width="24"
+                                                height="24"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                class="lucide lucide-arrow-up-right h-3.5 w-3.5 text-gold"
+                                            >
+                                                <path d="M7 7h10v10"></path>
+                                                <path d="M7 17 17 7"></path>
+                                            </svg>
+                                        </a>
+                                    </div>
+                                </div>
+                            </article>
+                        );
+                    })}
+                </div>
+
+                {apiError && (
+                    <p class="mt-8 text-center text-[13px] text-ink/60">
+                        We couldn't load the treatments. Please try again later.
+                    </p>
+                )}
+
+                {!apiError && prices.length === 0 && (
+                    <p class="mt-8 text-center text-[13px] text-ink/60">
+                        No treatments are currently available.
+                    </p>
+                )}
+
+                <!-- Bottom CTA -->
+                <div class="mt-12 flex flex-col items-center justify-between gap-4 rounded-sm border border-gold/30 bg-cream p-6 text-center sm:flex-row sm:text-left">
+                    <p class="text-[13.5px] leading-relaxed text-ink/65">
+                        Not sure which treatment to choose? We're here to help you with your initial consultation.
+                    </p>
+
+                    <a
+                        class="inline-flex h-11 shrink-0 items-center rounded-full border border-ink/20 px-6 text-[11px] font-medium uppercase tracking-[0.16em] text-ink/70 transition hover:border-gold hover:text-gold"
+                        href="/faq"
+                        data-discover="true"
+                    >
+                        View FAQs
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+</Layout>
+
+<script>
+    const filterButtons = document.querySelectorAll<HTMLButtonElement>(
+        "[data-filter]"
+    );
+
+    const serviceCards = document.querySelectorAll<HTMLElement>(
+        "[data-service-card]"
+    );
+
+    filterButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            const selectedGroup = button.dataset.filter;
+
+            filterButtons.forEach((filterButton) => {
+                const active = filterButton === button;
+
+                filterButton.setAttribute(
+                    "aria-pressed",
+                    String(active)
+                );
+
+                filterButton.classList.toggle("bg-ink", active);
+                filterButton.classList.toggle("text-cream", active);
+
+                filterButton.classList.toggle(
+                    "text-ink/55",
+                    !active
+                );
+            });
+
+            serviceCards.forEach((card) => {
+                const matches =
+                    selectedGroup === "all" ||
+                    card.dataset.group === selectedGroup;
+
+                card.hidden = !matches;
+            });
+        });
+    });
+</script>

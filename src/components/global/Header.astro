@@ -1,0 +1,220 @@
+
+---
+import Logo from "../global/Logo.astro";
+
+interface Props {
+    size?: "md" | "full";
+}
+
+const { size = "md" } = Astro.props;
+
+const links = [
+    { href: "/#home", label: "Home" },
+    { href: "/#services", label: "Services" },
+    { href: "/#prices", label: "Pricing" },
+    { href: "/#gallery", label: "Gallery" },
+    { href: "/#about", label: "About Us" },
+    { href: "/#contact", label: "Contact" },
+    { href: "/blog", label: "Blog" },
+];
+---
+
+{size === "full" ? (
+    <header class="fixed inset-x-0 top-0 z-40 bg-ink transition-all duration-300">
+        <div class="relative mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5">
+
+            <Logo size="md" showText={true} />
+
+            <!-- Desktop navigation -->
+            <nav class="hidden items-center gap-7 lg:flex" aria-label="Main navigation">
+                {links.map((link) => (
+                    <a
+                        href={link.href}
+                        class="text-[12px] uppercase tracking-[0.13em] text-cream/75 transition-colors hover:text-gold"
+                    >
+                        {link.label}
+                    </a>
+                ))}
+            </nav>
+
+            <!-- Desktop actions -->
+            <div class="hidden items-center gap-2 lg:flex">
+
+
+                <a
+                    href="/book-appointment"
+                    class="flex h-10 items-center rounded-full bg-gold px-5 text-[11px] font-medium uppercase tracking-[0.13em] text-ink transition hover:bg-gold-soft"
+                >
+                    Book an Appointment
+                </a>
+            </div>
+
+            <!-- Mobile menu toggle -->
+            <button
+                type="button"
+                data-menu-toggle
+                aria-label="Open menu"
+                aria-expanded="false"
+                aria-controls="mobile-navigation"
+                class="flex h-11 w-11 items-center justify-center rounded-full border border-cream/20 text-cream transition-colors hover:border-gold hover:text-gold lg:hidden"
+            >
+                <svg
+                    data-menu-open-icon
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="h-5 w-5"
+                >
+                    <line x1="4" x2="20" y1="12" y2="12" />
+                    <line x1="4" x2="20" y1="6" y2="6" />
+                    <line x1="4" x2="20" y1="18" y2="18" />
+                </svg>
+
+                <svg
+                    data-menu-close-icon
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="hidden h-5 w-5"
+                >
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Mobile navigation -->
+        <nav
+            id="mobile-navigation"
+            data-mobile-menu
+            aria-label="Mobile navigation"
+            aria-hidden="true"
+            inert
+            class="absolute inset-x-0 top-full hidden border-t border-cream/10 bg-ink shadow-xl lg:hidden"
+        >
+            <div class="mx-auto flex max-w-6xl flex-col px-5 py-5">
+
+                {links.map((link) => (
+                    <a
+                        href={link.href}
+                        class="border-b border-cream/10 py-4 text-sm uppercase tracking-[0.13em] text-cream/75 transition-colors hover:text-gold"
+                    >
+                        {link.label}
+                    </a>
+                ))}
+
+                <div class="mt-5 flex flex-col gap-3">
+
+                    <a
+                        href="/book-appointment"
+                        class="flex h-12 items-center justify-center rounded-full bg-gold px-6 text-xs font-medium uppercase tracking-[0.14em] text-ink transition hover:bg-gold-soft"
+                    >
+                        Book an Appointment
+                    </a>
+
+                </div>
+            </div>
+        </nav>
+    </header>
+) : (
+    <header class="sticky top-0 z-40 border-b border-cream/10 bg-ink/95 backdrop-blur-md">
+        <div class="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5">
+
+            <Logo size="md" showText={true} />
+
+            <div class="flex items-center gap-3">
+
+                <a
+                    class="flex h-10 items-center gap-2 rounded-full border border-cream/20 px-4 text-[10.5px] uppercase tracking-[0.16em] text-cream/80 transition hover:border-gold hover:text-gold"
+                    href="/"
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="h-3.5 w-3.5"
+                    >
+                        <path d="m12 19-7-7 7-7" />
+                        <path d="M19 12H5" />
+                    </svg>
+                    Home
+                </a>
+
+            </div>
+        </div>
+    </header>
+)}
+
+<script>
+    const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+    const menu = document.querySelector<HTMLElement>("[data-mobile-menu]");
+    const openIcon = document.querySelector<SVGElement>("[data-menu-open-icon]");
+    const closeIcon = document.querySelector<SVGElement>("[data-menu-close-icon]");
+
+    if (toggle && menu && openIcon && closeIcon) {
+        function setMenuOpen(open: boolean) {
+            toggle!.setAttribute("aria-expanded", String(open));
+            toggle!.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+
+            menu!.classList.toggle("hidden", !open);
+            menu!.setAttribute("aria-hidden", String(!open));
+            menu!.toggleAttribute("inert", !open);
+
+            openIcon!.classList.toggle("hidden", open);
+            closeIcon!.classList.toggle("hidden", !open);
+        }
+
+        toggle.addEventListener("click", () => {
+            const isOpen = toggle.getAttribute("aria-expanded") === "true";
+            setMenuOpen(!isOpen);
+        });
+
+        menu.querySelectorAll("a").forEach((link) => {
+            link.addEventListener("click", () => setMenuOpen(false));
+        });
+
+        menu.querySelectorAll("form").forEach((form) => {
+            form.addEventListener("submit", () => setMenuOpen(false));
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") {
+                setMenuOpen(false);
+            }
+        });
+
+        document.addEventListener("click", (event) => {
+            if (
+                toggle!.getAttribute("aria-expanded") === "true" &&
+                !menu!.contains(event.target as Node) &&
+                !toggle!.contains(event.target as Node)
+            ) {
+                setMenuOpen(false);
+            }
+        });
+
+        window.addEventListener("resize", () => {
+            if (window.innerWidth >= 1024) {
+                setMenuOpen(false);
+            }
+        });
+    }
+</script>

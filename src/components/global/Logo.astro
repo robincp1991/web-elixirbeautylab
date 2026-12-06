@@ -1,0 +1,43 @@
+
+---
+interface Props {
+    size?: "sm" | "md" | "lg";
+    showText?: boolean;
+    class?: string;
+}
+
+const {
+    size = "md",
+    showText = false,
+    class: className = "",
+} = Astro.props;
+
+const sizes = {
+    sm: "h-8",
+    md: "h-11",
+    lg: "h-16",
+};
+---
+
+<a
+        href="/"
+        class={`inline-flex items-center gap-3 ${className}`}
+        aria-label="Elixir Beauty Lab - Inicio"
+>
+    <img
+            src="/favicon.svg"
+            alt="Elixir Beauty Lab"
+            class={`${sizes[size]} w-auto shrink-0 object-contain`}
+    />
+
+    {showText && (
+            <span class="flex flex-col leading-none">
+            <span class="font-heading text-lg tracking-[0.18em] text-cream">
+                ELIXIR
+            </span>
+            <span class="text-[9px] uppercase tracking-[0.34em] text-cream/60">
+                Beauty Lab
+            </span>
+        </span>
+    )}
+</a>

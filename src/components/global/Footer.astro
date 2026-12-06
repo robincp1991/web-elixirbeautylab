@@ -1,0 +1,282 @@
+---
+import Logo from "../global/Logo.astro";
+
+interface Props {
+    size?: "md" | "full";
+}
+
+const {size = "full"} = Astro.props;
+
+const currentYear = new Date().getFullYear();
+
+const socialLinks = [
+    {
+        name: "Instagram",
+        url: "https://www.instagram.com/elixirbeautylab",
+        label: "Elixir Beauty Lab on Instagram",
+        icon: "instagram",
+    },
+    {
+        name: "Facebook",
+        url: "https://www.facebook.com/elixirbeautylab",
+        label: "Elixir Beauty Lab on Facebook",
+        icon: "facebook",
+    },
+    {
+        name: "TikTok",
+        url: "https://www.tiktok.com/@elixirbeautylab",
+        label: "Elixir Beauty Lab on TikTok",
+        icon: "tiktok",
+    },
+];
+
+const navigationLinks = [
+    {label: "Services", href: "#services"},
+    {label: "Prices", href: "/catalog"},
+    {label: "Gallery", href: "/gallery"},
+    {label: "About Us", href: "#aboutUs"},
+    {label: "Contact", href: "/contact"},
+    {label: "Catalog", href: "/catalog"},
+    {label: "Blog", href: "/blog"},
+    {label: "Reviews", href: "/reviews"},
+    {label: "FAQ", href: "/faq"},
+    {label: "Location", href: "/location"},
+    {label: "Policies", href: "/policies"},
+];
+
+
+interface BusinessHour {
+    day_order: number;
+    day: string;
+    hours: string;
+    is_closed: boolean;
+}
+
+// The business hours endpoint is not available in the API yet.
+const businessHours: BusinessHour[] = [];
+---
+
+{size === "md" ? (
+<footer class="border-t border-cream/10 bg-ink py-8">
+    <div class="mx-auto max-w-6xl px-5">
+
+        <nav class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-b border-cream/10 pb-6">
+            <a class="text-[10.5px] uppercase tracking-[0.16em] text-cream/50 transition hover:text-gold"
+               href="/book-appointment">Book Now</a>
+            <a class="text-[10.5px] uppercase tracking-[0.16em] text-cream/50 transition hover:text-gold"
+               href="/my-bookings">My Appointments</a>
+            <a class="text-[10.5px] uppercase tracking-[0.16em] text-cream/50 transition hover:text-gold"
+               href="/catalog">Catalog</a>
+            <a class="text-[10.5px] uppercase tracking-[0.16em] text-cream/50 transition hover:text-gold" href="/blog">Blog</a>
+            <a class="text-[10.5px] uppercase tracking-[0.16em] text-cream/50 transition hover:text-gold"
+               href="/gallery">Gallery</a>
+            <a class="text-[10.5px] uppercase tracking-[0.16em] text-cream/50 transition hover:text-gold"
+               href="/reviews">Reviews</a>
+            <a class="text-[10.5px] uppercase tracking-[0.16em] text-cream/50 transition hover:text-gold" href="/faq">FAQ</a>
+            <a class="text-[10.5px] uppercase tracking-[0.16em] text-cream/50 transition hover:text-gold"
+               href="/contact">Contact</a>
+            <a class="text-[10.5px] uppercase tracking-[0.16em] text-cream/50 transition hover:text-gold"
+               href="/location">Location</a>
+            <a class="text-[10.5px] uppercase tracking-[0.16em] text-cream/50 transition hover:text-gold"
+               href="/policies">Policies</a>
+        </nav>
+
+        <div class="mt-6 flex flex-col items-center gap-3 text-center sm:flex-row sm:justify-between sm:text-left">
+            <p class="text-[11px] uppercase tracking-[0.14em] text-cream/35">
+                © {currentYear} Elixir Beauty Lab · 983 E Interstate 30, Suite 22, Rockwall, TX 75087
+            </p>
+
+            <div class="flex items-center gap-4">
+                <a
+                        class="text-[11px] uppercase tracking-[0.14em] text-cream/35 transition hover:text-gold"
+                        href="/privacy"
+                >
+                    Privacy
+                </a>
+
+                <span class="h-3 w-px bg-cream/15"></span>
+
+                <a
+                        class="text-[11px] uppercase tracking-[0.14em] text-cream/35 transition hover:text-gold"
+                        href="/terms"
+                >
+                    Terms
+                </a>
+            </div>
+        </div>
+
+    </div>
+</footer>
+    ) : (
+<footer id="contact" class="bg-ink pt-16">
+    <div class="mx-auto max-w-6xl px-5">
+
+        <div class="grid gap-12 pb-12 sm:grid-cols-2 lg:grid-cols-[1.1fr_1fr_0.9fr]">
+
+            <!-- Brand -->
+            <div>
+                <Logo size="md" showText={true}/>
+
+                <p class="mt-6 max-w-xs text-[13px] leading-relaxed text-cream/55">
+                    A med spa specializing in personalized facial treatments in Rockwall, TX.
+                    More than beauty, it's about confidence.
+                </p>
+
+                {businessHours.length > 0 && (
+                    <div class="mt-5 space-y-1.5">
+                        {businessHours.map((item) => (
+                            <p class="text-[11px] uppercase tracking-[0.16em] text-gold">
+                                <span class="text-cream/50">{item.day}</span>
+                                <span class="mx-1.5 text-cream/30">·</span>
+                                <span class={item.is_closed ? "text-cream/40" : "text-gold"}>
+                                    {item.is_closed ? "Closed" : item.hours}
+                                </span>
+                            </p>
+                        ))}
+                    </div>
+                )}
+            </div>
+
+            <!-- Contact -->
+            <div>
+                <p class="eyebrow">Contact Us</p>
+
+                <ul class="mt-5 space-y-4">
+                    <li>
+                        <a
+                                href="tel:+14697322922"
+                                class="flex items-start gap-3 text-[13.5px] text-cream/70 transition hover:text-gold"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                 stroke-linejoin="round" class="mt-[2px] h-4 w-4 shrink-0 text-gold">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                            </svg>
+                            469-732-2922
+                        </a>
+                    </li>
+
+                    <li>
+                        <a
+                                href="https://maps.google.com/?cid=11354072031032406522&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAMYASAF"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="flex items-start gap-3 text-[13.5px] leading-relaxed text-cream/70 transition hover:text-gold"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                 stroke-linejoin="round" class="mt-[2px] h-4 w-4 shrink-0 text-gold">
+                                <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                            </svg>
+                            983 E Interstate 30 suite 22, Rockwall, TX 75087, United States
+                        </a>
+                    </li>
+
+                    <li>
+                        <a
+                                href="mailto:hello@elixirbeautylab.com"
+                                class="flex items-start gap-3 text-[13.5px] text-cream/70 transition hover:text-gold"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                 stroke-linejoin="round" class="mt-[2px] h-4 w-4 shrink-0 text-gold">
+                                <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                            </svg>
+                            hello@elixirbeautylab.com
+                        </a>
+                    </li>
+                </ul>
+
+                <a
+                        href="https://wa.me/14697322922?text=Hello%20Elixir%20Beauty%20Lab.%20I%20would%20like%20more%20information%20about%20booking%20an%20appointment"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="mt-6 inline-flex h-11 items-center rounded-full bg-gold px-6 text-[11px] font-medium uppercase tracking-[0.18em] text-ink transition hover:bg-gold-soft"
+                >
+                    Message Us on WhatsApp
+                </a>
+            </div>
+
+            <!-- Social & Navigation -->
+            <div>
+                <p class="eyebrow">Follow Us</p>
+
+                <div class="mt-5 flex gap-3">
+                    {socialLinks.map((social) => (
+                            <a
+                                    href={social.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label={social.label}
+                                    class="flex h-11 w-11 items-center justify-center rounded-full border border-cream/20 text-cream/75 transition hover:border-gold hover:text-gold"
+                            >
+                                {social.icon === "instagram" && (
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                             stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
+                                            <rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect>
+                                            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                                            <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line>
+                                        </svg>
+                                )}
+
+                                {social.icon === "facebook" && (
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                             stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
+                                            <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+                                        </svg>
+                                )}
+
+                                {social.icon === "tiktok" && (
+                                        <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current" aria-hidden="true">
+                                            <path d="M16.6 5.82A5.4 5.4 0 0 1 15.3 3h-3.1v12.2a2.5 2.5 0 1 1-1.9-2.43V9.6a5.6 5.6 0 1 0 5 5.57V8.9a8.4 8.4 0 0 0 4.4 1.3V7.1a5.2 5.2 0 0 1-3.1-1.28Z"></path>
+                                        </svg>
+                                )}
+                            </a>
+                    ))}
+                </div>
+
+                <nav class="mt-7 grid grid-cols-2 gap-x-4 gap-y-3" aria-label="Footer navigation">
+                    {navigationLinks.map((link) => (
+                            <a
+                                    href={link.href}
+                                    class="text-[12px] uppercase tracking-[0.14em] text-cream/55 transition hover:text-gold"
+                            >
+                                {link.label}
+                            </a>
+                    ))}
+                </nav>
+            </div>
+
+        </div>
+
+        <!-- Copyright -->
+        <div class="flex flex-col gap-3 border-t border-cream/10 py-6 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
+            <p class="text-[11px] uppercase tracking-[0.14em] text-cream/35">
+                © {currentYear} Elixir Beauty Lab. All rights reserved.
+            </p>
+
+            <div class="flex items-center justify-center gap-4">
+                <a
+                        class="text-[11px] uppercase tracking-[0.14em] text-cream/35 transition hover:text-gold"
+                        href="/privacy"
+                >
+                    Privacy Policy
+                </a>
+
+                <span class="h-3 w-px bg-cream/15"></span>
+
+                <a
+                        class="text-[11px] uppercase tracking-[0.14em] text-cream/35 transition hover:text-gold"
+                        href="/terms"
+                >
+                    Terms & Conditions
+                </a>
+            </div>
+        </div>
+
+    </div>
+</footer>)}

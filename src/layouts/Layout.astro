@@ -1,0 +1,59 @@
+---
+import "../styles/global.css";
+import SEO from "../components/global/SEO.astro";
+import Header from "../components/global/Header.astro";
+import Footer from "../components/global/Footer.astro";
+
+interface Props {
+    title: string;
+    description: string;
+    image?: string;
+    type?: "website" | "article";
+    noindex?: boolean;
+}
+
+const seo = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96"/>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <link rel="shortcut icon" href="/favicon.ico"/>
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
+    <meta name="apple-mobile-web-app-title" content="Elixir Beauty Lab"/>
+    <link rel="manifest" href="/site.webmanifest"/>
+
+    <meta name="generator" content={Astro.generator}/>
+    <link rel="sitemap" href="/sitemap-index.xml"/>
+
+    <SEO {...seo}/>
+
+    {Astro.url.pathname === "/" && (
+    <script
+        type="application/ld+json"
+        set:html={JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": "Elixir Beauty Lab",
+            "url": "https://elixirbeautylab.com/"
+        })}
+    />)}
+    
+</head>
+
+<body>
+<Header size={Astro.url.pathname === "/" ? "full" : "md"} />
+
+<div class="min-h-screen bg-cream">
+    <slot/>
+</div>
+
+<Footer size={Astro.url.pathname === "/" ? "full" : "md"} />
+</body>
+</html>

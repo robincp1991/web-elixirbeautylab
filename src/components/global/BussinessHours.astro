@@ -1,0 +1,61 @@
+---
+
+interface BusinessHour {
+    day_order: number;
+    day: string;
+    hours: string;
+    is_closed: boolean;
+}
+
+let businessHours: BusinessHour[] = [];
+// The business hours endpoint is not available in the API yet.
+const hoursError = false;
+---
+
+<div>
+    <p class="flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-ink/45">
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-clock h-3.5 w-3.5 text-gold"
+        >
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        Business Hours
+    </p>
+
+    {hoursError ? (
+        <p class="mt-4 border-t border-ink/10 pt-4 text-[13px] text-ink/50">
+            Business hours are currently unavailable. Please contact us for assistance.
+        </p>
+    ) : businessHours.length > 0 ? (
+        <ul class="mt-3 divide-y divide-ink/10 border-t border-ink/10">
+            {businessHours.map((item) => (
+                <li class="flex items-center justify-between gap-3 py-2.5">
+                    <span class="text-[11px] uppercase tracking-[0.16em] text-ink/50">
+                        {item.day}
+                    </span>
+
+                    <span class:list={[
+                        "text-[13px]",
+                        item.is_closed ? "text-ink/35" : "text-ink"
+                    ]}>
+                        {item.is_closed ? "Closed" : item.hours}
+                    </span>
+                </li>
+            ))}
+        </ul>
+    ) : (
+        <p class="mt-4 border-t border-ink/10 pt-4 text-[13px] text-ink/50">
+            Business hours have not been configured yet.
+        </p>
+    )}
+</div>

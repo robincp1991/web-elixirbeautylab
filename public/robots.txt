@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://elixirbeautylab.com/sitemap-index.xml
