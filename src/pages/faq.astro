@@ -1,5 +1,8 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { getFAQs, type FAQ } from "../lib/api";
+
+export const prerender = false;
 
 const seo = {
     title: "Elixir Beauty Lab | Frequently Asked Questions",
@@ -9,17 +12,14 @@ const seo = {
     noindex: false,
 } as const;
 
-interface FAQ {
-    id: string;
-    question: string | null;
-    answer: string | null;
-    category: string | null;
-    sort_order: number | null;
-}
+let faqs: FAQ[] = [];
+let error: Error | null = null;
 
-// The FAQ endpoint is not available in the API yet.
-const faqs: FAQ[] = [];
-const error = null;
+try {
+    faqs = await getFAQs();
+} catch (cause) {
+    error = cause instanceof Error ? cause : new Error("Unable to load FAQs.");
+}
 
 // Group FAQs by category.
 const groups = new Map<string, FAQ[]>();

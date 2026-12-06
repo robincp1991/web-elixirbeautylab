@@ -14,6 +14,15 @@ export interface Service {
     active: boolean;
 }
 
+export interface FAQ {
+    id: string;
+    question: string;
+    answer: string;
+    category: string;
+    sort_order: number;
+    active: boolean;
+}
+
 interface ApiResponse<T> {
     success: boolean;
     result: T;
@@ -35,4 +44,8 @@ export async function apiFetch<T>(path: string): Promise<T> {
 
 export function getServices() {
     return apiFetch<Service[]>("/api/v1/services");
+}
+
+export function getFAQs() {
+    return apiFetch<FAQ[]>("/api/v1/faqs?limit=100");
 }
