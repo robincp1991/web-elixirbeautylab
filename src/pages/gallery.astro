@@ -1,17 +1,25 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { getGallery, type GalleryPhoto } from "../lib/api";
 
-interface GalleryPhoto {
-    id: number;
-    src: string;
-    alt: string | null;
-    category: string | null;
-    sort_order: number;
-}
+export const prerender = false;
+Astro.response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
 
 let photos: GalleryPhoto[] = [];
-const apiError = false;
-// The gallery endpoint is not available in the API yet.
+let apiError = false;
+try {
+    photos = await getGallery();
+} catch (error) {
+    console.error("Error loading gallery photos:", error);
+    apiError = true;
+}
+
+const categories = [...new Set(photos.map((photo) => photo.category?.trim()).filter((category): category is string => Boolean(category)))];
+const categoryLabels: Record<string, string> = {
+    "Resultados": "Results",
+    "Tratamientos": "Treatments",
+    "El estudio": "The Studio",
+};
 
 const seo = {
     title: "Elixir Beauty Lab | Our Gallery",
@@ -56,32 +64,16 @@ const seo = {
                         All
                     </button>
 
-                    <button
+                    {categories.map((category) => (
+                        <button
                             type="button"
-                            data-filter="resultados"
+                            data-filter={category}
                             aria-pressed="false"
                             class="inline-flex h-10 items-center rounded-full px-5 text-[10.5px] font-medium uppercase tracking-[0.16em] transition border border-ink/15 text-ink/55 hover:border-gold hover:text-gold"
-                    >
-                        Results
-                    </button>
-
-                    <button
-                            type="button"
-                            data-filter="tratamientos"
-                            aria-pressed="false"
-                            class="inline-flex h-10 items-center rounded-full px-5 text-[10.5px] font-medium uppercase tracking-[0.16em] transition border border-ink/15 text-ink/55 hover:border-gold hover:text-gold"
-                    >
-                        Treatments
-                    </button>
-
-                    <button
-                            type="button"
-                            data-filter="El estudio"
-                            aria-pressed="false"
-                            class="inline-flex h-10 items-center rounded-full px-5 text-[10.5px] font-medium uppercase tracking-[0.16em] transition border border-ink/15 text-ink/55 hover:border-gold hover:text-gold"
-                    >
-                        The Studio
-                    </button>
+                        >
+                            {categoryLabels[category] ?? category}
+                        </button>
+                    ))}
                 </div>
 
                 <!-- Gallery -->
@@ -119,7 +111,7 @@ const seo = {
                                         >
                                             <span class="block relative w-full h-full overflow-hidden">
                                                 <img
-                                                        src={photo.src}
+                                                        src={photo.src ?? ""}
                                                         loading="lazy"
                                                         decoding="async"
                                                         class="w-full h-full inset-0 absolute object-cover"

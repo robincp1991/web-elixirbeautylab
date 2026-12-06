@@ -1,15 +1,12 @@
 ---
+import { getGallery, type GalleryPhoto } from "../../lib/api";
 
-interface GalleryPhoto {
-    id: number;
-    src: string;
-    alt: string | null;
-    category: string | null;
-    sort_order: number;
+let photos: GalleryPhoto[] = [];
+try {
+    photos = await getGallery({ featuredOnly: true });
+} catch (error) {
+    console.error("Error loading featured gallery photos:", error);
 }
-
-// The gallery endpoint is not available in the API yet.
-const photos: GalleryPhoto[] = [];
 ---
 
 <section id="gallery" class="bg-cream py-16 sm:py-24">
@@ -46,7 +43,7 @@ const photos: GalleryPhoto[] = [];
                 >
                     <div class="relative h-[180px] w-full overflow-hidden sm:h-[280px] lg:h-[320px]">
                         <img
-                            src={photo.src}
+                            src={photo.src ?? ""}
                             alt={photo.alt || "Elixir Beauty Lab Gallery"}
                             loading="lazy"
                             decoding="async"

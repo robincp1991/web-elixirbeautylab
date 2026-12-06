@@ -31,6 +31,20 @@ export interface BusinessHour {
     updated_date: string | null;
 }
 
+export interface GalleryPhoto {
+    id: string;
+    src: string | null;
+    alt: string | null;
+    category: string | null;
+    sort_order: number | null;
+    active: boolean | null;
+    created_date: string | null;
+    updated_date: string | null;
+    created_by_id: string | null;
+    is_sample: boolean | null;
+    featured: boolean;
+}
+
 interface ApiResponse<T> {
     success: boolean;
     result: T;
@@ -60,4 +74,9 @@ export function getFAQs() {
 
 export function getBusinessHours() {
     return apiFetch<BusinessHour[]>("/api/v1/business-hours");
+}
+
+export function getGallery(options: { featuredOnly?: boolean } = {}) {
+    const query = options.featuredOnly ? "?featured_only=true" : "";
+    return apiFetch<GalleryPhoto[]>(`/api/v1/gallery${query}`);
 }
