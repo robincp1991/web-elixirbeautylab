@@ -41,8 +41,11 @@ export function authApiHeaders(request: Request) {
 	return headers;
 }
 
-export function setCookieHeaders(source: Headers, target: Headers) {
-	for (const cookie of source.getSetCookie?.() ?? []) target.append("Set-Cookie", cookie);
+export function redirectWithCookies(source: Headers, location: URL, status = 303) {
+	const headers = new Headers({ Location: location.toString() });
+	const cookies = source.getSetCookie?.() ?? [];
+	for (const cookie of cookies) headers.append("Set-Cookie", cookie);
+	return new Response(null, { status, headers });
 }
 
 export function safeReturnPath(value: string | null, fallback = "/account") {

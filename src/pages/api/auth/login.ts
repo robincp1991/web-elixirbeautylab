@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { API_BASE_URL } from "../../../lib/api";
-import { authApiHeaders, safeReturnPath, setCookieHeaders } from "../../../lib/auth";
+import { authApiHeaders, redirectWithCookies, safeReturnPath } from "../../../lib/auth";
 
 export const prerender = false;
 
@@ -17,9 +17,7 @@ export const POST: APIRoute = async ({ request }) => {
 			method: "POST", headers, body: JSON.stringify({ email, password }),
 		});
 		if (!response.ok) return Response.redirect(new URL("/login?error=invalid_credentials", request.url), 303);
-		const result = Response.redirect(new URL(returnTo, request.url), 303);
-		setCookieHeaders(response.headers, result.headers);
-		return result;
+		return redirectWithCookies(response.headers, new URL(returnTo, request.url));
 	} catch {
 		return Response.redirect(new URL("/login?error=api_unavailable", request.url), 303);
 	}

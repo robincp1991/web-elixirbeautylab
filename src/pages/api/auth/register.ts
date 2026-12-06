@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { API_BASE_URL } from "../../../lib/api";
-import { authApiHeaders, safeReturnPath, setCookieHeaders } from "../../../lib/auth";
+import { authApiHeaders, redirectWithCookies, safeReturnPath } from "../../../lib/auth";
 
 export const prerender = false;
 
@@ -24,9 +24,7 @@ export const POST: APIRoute = async ({ request }) => {
 			const error = message?.code?.toLowerCase().includes("already") ? "email_exists" : "registration_failed";
 			return Response.redirect(new URL(`/register?error=${error}`, request.url), 303);
 		}
-		const result = Response.redirect(new URL(safeReturnPath(String(form.get("return_to") ?? ""), "/book-appointment"), request.url), 303);
-		setCookieHeaders(response.headers, result.headers);
-		return result;
+		return redirectWithCookies(response.headers, new URL(safeReturnPath(String(form.get("return_to") ?? ""), "/book-appointment"), request.url));
 	} catch {
 		return Response.redirect(new URL("/register?error=api_unavailable", request.url), 303);
 	}
