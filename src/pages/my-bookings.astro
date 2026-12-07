@@ -25,38 +25,99 @@ try {
 } catch (error) { loadError = error instanceof Error ? error.message : "Could not load your appointments."; }
 
 const statusLabel = { scheduled: "Scheduled", completed: "Completed", cancelled: "Cancelled", no_show: "No-show" } as const;
+const now = Date.now();
+const upcomingBookings = bookings
+	.filter((booking) => booking.status === "scheduled" && new Date(booking.scheduled_date).getTime() >= now)
+	.sort((a, b) => new Date(a.scheduled_date).getTime() - new Date(b.scheduled_date).getTime());
+const historyBookings = bookings
+	.filter((booking) => !upcomingBookings.includes(booking))
+	.sort((a, b) => new Date(b.scheduled_date).getTime() - new Date(a.scheduled_date).getTime());
 function formatDate(value: string) {
 	return new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", dateStyle: "full", timeStyle: "short" }).format(new Date(value));
 }
 ---
 <Layout title="My Appointments | Elixir Beauty Lab" description="View and manage your appointments." noindex={true}>
-	<main class="min-h-[70vh] bg-ink px-5 py-14 sm:py-20">
-		<div class="mx-auto max-w-4xl">
-			<header class="mb-8 flex flex-wrap items-end justify-between gap-4">
-				<div><p class="text-[10px] uppercase tracking-[0.24em] text-gold">Your account</p><h1 class="mt-3 font-serif text-4xl text-cream sm:text-5xl">My Appointments</h1><p class="mt-3 text-sm leading-6 text-cream/55">View or cancel your appointments and leave a review after a completed visit.</p></div>
-				<a href="/book-appointment" class="inline-flex h-11 items-center rounded-full bg-gold px-5 text-[10px] font-medium uppercase tracking-[0.14em] text-ink hover:bg-gold-soft">Book a Service</a>
+	<main class="min-h-[70vh] px-5 py-12 sm:py-16">
+		<div class="mx-auto max-w-3xl">
+			<header class="mb-6">
+				<p class="text-[10px] uppercase tracking-[0.24em] text-gold">Your account</p>
+				<h1 class="mt-2 font-serif text-3xl text-ink sm:text-4xl">My Appointments</h1>
+				<p class="mt-2 text-[13px] leading-6 text-ink/55">View or cancel upcoming appointments and revisit your booking history.</p>
 			</header>
-			{Astro.url.searchParams.has("booked") && <p class="mb-4 rounded-sm border border-green-300/20 bg-green-950/20 p-4 text-sm text-green-200">Your appointment is confirmed.</p>}
-			{loadError && <p class="mb-4 rounded-sm border border-red-300/30 bg-red-950/30 p-4 text-sm text-red-200">{loadError}</p>}
-			<div id="booking-list" class="space-y-4">
-				{bookings.map((booking) => (
-					<article data-booking data-id={booking.id} data-status={booking.status} data-date={booking.scheduled_date} class="rounded-sm border border-gold/20 bg-secondary p-5 sm:p-7">
-						<div class="flex flex-wrap items-start justify-between gap-4">
-							<div><span class="rounded-full border border-gold/25 px-3 py-1 text-[9px] uppercase tracking-[0.15em] text-gold">{statusLabel[booking.status]}</span><h2 class="mt-3 font-serif text-2xl text-cream">{booking.service_name}</h2><p class="mt-2 text-sm text-cream/65">{formatDate(booking.scheduled_date)}</p><p class="mt-1 text-xs text-cream/40">{booking.service_duration} minutes · ${booking.service_price.toFixed(2)}</p>{booking.notes && <p class="mt-3 whitespace-pre-wrap text-xs leading-5 text-cream/45">Your note: {booking.notes}</p>}</div>
-							{booking.status === "scheduled" && <button type="button" data-cancel class="rounded-full border border-cream/20 px-4 py-2 text-[9px] uppercase tracking-[0.13em] text-cream/65 hover:border-red-300/50 hover:text-red-200">Cancel Appointment</button>}
-							{booking.status === "completed" && !booking.has_review && <a href={`/reviews?booking=${encodeURIComponent(booking.id)}`} class="rounded-full bg-gold px-4 py-2 text-[9px] font-medium uppercase tracking-[0.13em] text-ink hover:bg-gold-soft">Leave a Review</a>}
-							{booking.status === "completed" && booking.has_review === 1 && <span class="text-[9px] uppercase tracking-[0.13em] text-gold/70">Review submitted</span>}
-						</div>
-						<p data-cancel-status class="mt-3 text-xs" role="status" aria-live="polite"></p>
-					</article>
-				))}
+			{Astro.url.searchParams.has("booked") && <p class="mb-4 rounded-sm border border-green-700/20 bg-green-50 p-4 text-sm text-green-800">Your appointment is confirmed.</p>}
+			{loadError && <p class="mb-4 rounded-sm border border-red-700/20 bg-red-50 p-4 text-sm text-red-800">{loadError}</p>}
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<div class="flex gap-2" role="tablist" aria-label="Appointment list">
+					<button type="button" role="tab" aria-controls="booking-list" aria-selected="true" data-booking-tab="upcoming" class="inline-flex h-10 shrink-0 items-center rounded-full bg-ink px-5 text-[10.5px] font-medium uppercase tracking-[0.16em] text-cream transition">Upcoming</button>
+					<button type="button" role="tab" aria-controls="booking-list" aria-selected="false" data-booking-tab="history" class="inline-flex h-10 shrink-0 items-center rounded-full border border-ink/15 px-5 text-[10.5px] font-medium uppercase tracking-[0.16em] text-ink/55 transition hover:border-gold hover:text-gold">History</button>
+				</div>
+				<a href="/book-appointment" class="inline-flex h-10 items-center gap-2 rounded-full bg-gold px-5 text-[10.5px] font-medium uppercase tracking-[0.16em] text-ink transition hover:bg-gold-soft">
+					<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M3 10h18"/><path d="M16 19h6"/><path d="M19 16v6"/></svg>
+					New Appointment
+				</a>
 			</div>
-			{!loadError && bookings.length === 0 && <div class="rounded-sm border border-gold/20 bg-secondary px-6 py-12 text-center"><h2 class="font-serif text-2xl text-cream">No appointments yet</h2><p class="mt-3 text-sm text-cream/50">When you book a treatment, it will appear here.</p><a href="/book-appointment" class="mt-6 inline-flex h-11 items-center rounded-full bg-gold px-5 text-[10px] font-medium uppercase tracking-[0.14em] text-ink">Book a Service</a></div>}
+			<div id="booking-list" class="mt-4 space-y-3">
+				{[...upcomingBookings, ...historyBookings].map((booking) => {
+					const isUpcoming = booking.status === "scheduled" && new Date(booking.scheduled_date).getTime() >= now;
+					return (
+						<article data-booking data-id={booking.id} data-status={booking.status} data-date={booking.scheduled_date} data-when={isUpcoming ? "upcoming" : "history"} class:list={["rounded-sm border border-ink/10 bg-white p-5 sm:p-6", !isUpcoming && "hidden"]}>
+							<div class="flex flex-wrap items-start justify-between gap-4">
+								<div>
+									<span class="rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-[9px] uppercase tracking-[0.15em] text-gold">{statusLabel[booking.status]}</span>
+									<h2 class="mt-3 font-serif text-2xl text-ink">{booking.service_name}</h2>
+									<p class="mt-2 text-sm text-ink/65">{formatDate(booking.scheduled_date)}</p>
+									<p class="mt-1 text-xs text-ink/45">{booking.service_duration} minutes · ${booking.service_price.toFixed(2)}</p>
+									{booking.notes && <p class="mt-3 whitespace-pre-wrap text-xs leading-5 text-ink/55">Your note: {booking.notes}</p>}
+								</div>
+								<div class="flex items-center gap-3">
+									{booking.status === "scheduled" && <button type="button" data-cancel class="rounded-full border border-ink/15 px-4 py-2 text-[9px] uppercase tracking-[0.13em] text-ink/60 transition hover:border-red-300 hover:text-red-700">Cancel Appointment</button>}
+									{booking.status === "completed" && !booking.has_review && <a href={`/reviews?booking=${encodeURIComponent(booking.id)}`} class="rounded-full bg-gold px-4 py-2 text-[9px] font-medium uppercase tracking-[0.13em] text-ink hover:bg-gold-soft">Leave a Review</a>}
+									{booking.status === "completed" && booking.has_review === 1 && <span class="text-[9px] uppercase tracking-[0.13em] text-gold">Review submitted</span>}
+								</div>
+							</div>
+							<p data-cancel-status class="mt-3 text-xs" role="status" aria-live="polite"></p>
+						</article>
+					);
+				})}
+				{!loadError && (bookings.length === 0 || upcomingBookings.length === 0) && <div data-booking-empty="upcoming" class:list={["rounded-sm border border-dashed border-ink/20 bg-white/60 p-10 text-center", upcomingBookings.length > 0 && "hidden"]}>
+					<h2 class="font-serif text-xl text-ink">{bookings.length === 0 ? "No appointments yet" : "No upcoming appointments"}</h2>
+					<p class="mt-2 text-[13px] text-ink/55">{bookings.length === 0 ? "When you book a treatment, it will appear here." : "Book your next treatment and it will appear here."}</p>
+					<a href="/book-appointment" class="mt-5 inline-flex h-11 items-center rounded-full bg-ink px-6 text-[10.5px] font-medium uppercase tracking-[0.16em] text-cream transition hover:bg-ink-soft">Book an Appointment</a>
+				</div>}
+				{!loadError && historyBookings.length === 0 && <div data-booking-empty="history" class="hidden rounded-sm border border-dashed border-ink/20 bg-white/60 p-10 text-center">
+					<h2 class="font-serif text-xl text-ink">No booking history yet</h2>
+					<p class="mt-2 text-[13px] text-ink/55">Completed and cancelled appointments will appear here.</p>
+				</div>}
+			</div>
 		</div>
 	</main>
 </Layout>
 
 <script>
+	document.querySelectorAll<HTMLButtonElement>("[data-booking-tab]").forEach((tab) => {
+		tab.addEventListener("click", () => {
+			const selected = tab.dataset.bookingTab;
+			if (!selected) return;
+			document.querySelectorAll<HTMLButtonElement>("[data-booking-tab]").forEach((item) => {
+				const active = item === tab;
+				item.setAttribute("aria-selected", String(active));
+				item.classList.toggle("bg-ink", active);
+				item.classList.toggle("text-cream", active);
+				item.classList.toggle("border", !active);
+				item.classList.toggle("border-ink/15", !active);
+				item.classList.toggle("text-ink/55", !active);
+				item.classList.toggle("hover:border-gold", !active);
+				item.classList.toggle("hover:text-gold", !active);
+			});
+			document.querySelectorAll<HTMLElement>("[data-booking]").forEach((card) => {
+				card.classList.toggle("hidden", card.dataset.when !== selected);
+			});
+			document.querySelectorAll<HTMLElement>("[data-booking-empty]").forEach((empty) => {
+				empty.classList.toggle("hidden", empty.dataset.bookingEmpty !== selected);
+			});
+		});
+	});
+
 	document.querySelectorAll<HTMLButtonElement>("[data-cancel]").forEach((button) => {
 		button.addEventListener("click", async () => {
 			const card = button.closest<HTMLElement>("[data-booking]");
