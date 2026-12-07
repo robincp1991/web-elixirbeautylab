@@ -10,22 +10,36 @@ export const POST: APIRoute = async ({ request }) => {
 	const email = String(form.get("email") ?? "").trim();
 	const password = String(form.get("password") ?? "");
 	const confirmPassword = String(form.get("confirm_password") ?? "");
+	const returnTo = safeReturnPath(String(form.get("return_to") ?? ""), "/book-appointment");
 	if (!name || !email || password.length < 8 || password !== confirmPassword) {
-		return Response.redirect(new URL("/register?error=invalid_fields", request.url), 303);
+		const target = new URL("/login", request.url);
+		target.searchParams.set("mode", "create");
+		target.searchParams.set("error", "invalid_fields");
+		target.searchParams.set("return_to", returnTo);
+		return Response.redirect(target, 303);
 	}
 	try {
 		const headers = authApiHeaders(request);
 		headers.set("Content-Type", "application/json");
 		const response = await fetch(`${API_BASE_URL}/api/auth/sign-up/email`, {
-			method: "POST", headers, body: JSON.stringify({ name, email, password }),
+			method: "POST", headers, body: JSON.stringify({ name, email, password, callbackURL: new URL("/account?verified=1", request.url).toString() }),
 		});
 		if (!response.ok) {
-			const message = await response.json().catch(() => null) as { code?: string } | null;
-			const error = message?.code?.toLowerCase().includes("already") ? "email_exists" : "registration_failed";
-			return Response.redirect(new URL(`/register?error=${error}`, request.url), 303);
+			const target = new URL("/login", request.url);
+			target.searchParams.set("mode", "create");
+			target.searchParams.set("error", "registration_failed");
+			target.searchParams.set("return_to", returnTo);
+			return Response.redirect(target, 303);
 		}
-		return redirectWithCookies(response.headers, new URL(safeReturnPath(String(form.get("return_to") ?? ""), "/book-appointment"), request.url));
+		const target = new URL("/login", request.url);
+		target.searchParams.set("verification_sent", "1");
+		target.searchParams.set("return_to", returnTo);
+		return Response.redirect(target, 303);
 	} catch {
-		return Response.redirect(new URL("/register?error=api_unavailable", request.url), 303);
+		const target = new URL("/login", request.url);
+		target.searchParams.set("mode", "create");
+		target.searchParams.set("error", "api_unavailable");
+		target.searchParams.set("return_to", returnTo);
+		return Response.redirect(target, 303);
 	}
 };
